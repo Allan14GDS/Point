@@ -37,7 +37,7 @@ export function TonightHero() {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="relative px-4 pt-6 pb-5 text-center"
+      className="relative px-4 pt-6 pb-5 text-center max-md:pt-2 max-md:pb-2"
     >
       {/* Halo claro: mantém o texto legível sobre o céu alaranjado. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(closest-side,rgb(255_255_255/0.9)_0%,rgb(255_255_255/0.65)_55%,transparent_100%)]" />
@@ -45,7 +45,7 @@ export function TonightHero() {
       <h1 id="hero-title" className="mt-0.5 text-3xl leading-tight font-extrabold tracking-tight text-balance text-night sm:text-5xl">
         {OPENINGS[opening]} <span className="text-hot">para hoje?</span>
       </h1>
-      <p className="mx-auto mt-2 w-fit rounded-full text-base font-medium text-neutral-800 max-sm:bg-white/60 max-sm:shadow-[0_0_16px_12px_rgb(255_255_255/0.6)] sm:text-lg sm:text-neutral-700/90">Descubra a sua cidade de um jeito novo.</p>
+      <p className="mx-auto mt-2 w-fit rounded-full text-base font-medium text-neutral-800 max-md:mt-1 max-sm:text-night max-sm:[text-shadow:0_0_6px_rgb(255_255_255),0_0_14px_rgb(255_255_255/0.9)] max-[359px]:text-sm sm:text-lg sm:text-neutral-700/90">Descubra a sua cidade de um jeito novo.</p>
     </motion.section>
   );
 }

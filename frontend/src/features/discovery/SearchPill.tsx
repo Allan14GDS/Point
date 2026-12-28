@@ -1,8 +1,16 @@
-import { useCallback, useState, type RefObject } from "react";
+import { useCallback, useSyncExternalStore, type RefObject } from "react";
 import { AnimatePresence } from "framer-motion";
 import { MapPin, Search, X } from "lucide-react";
 import { CityPicker } from "./CityPicker";
 import { cityLabel, type City } from "./city";
+
+const NARROW = window.matchMedia("(max-width: 639px)");
+
+/** Acompanha a largura da tela: o placeholder muda também ao redimensionar ou girar o aparelho. */
+function subscribeNarrow(onChange: () => void) {
+  NARROW.addEventListener("change", onChange);
+  return () => NARROW.removeEventListener("change", onChange);
+}
 
 /** Pílula única estilo Airbnb: cidade ativa | busca. */
 export function SearchPill({
@@ -28,7 +36,7 @@ export function SearchPill({
   onPickerOpenChange: (open: boolean) => void;
   cityButtonRef: RefObject<HTMLButtonElement | null>;
 }) {
-  const [narrow] = useState(() => window.matchMedia("(max-width: 639px)").matches);
+  const narrow = useSyncExternalStore(subscribeNarrow, () => NARROW.matches);
 
   const closePicker = useCallback(
     (restoreFocus: boolean) => {
@@ -40,7 +48,7 @@ export function SearchPill({
 
   return (
     <div className="relative">
-      <div className="flex h-14 items-center rounded-full border border-line bg-white/90 pr-2 pl-1.5 shadow-search backdrop-blur-md transition-shadow focus-within:shadow-lift sm:h-16">
+      <div className="flex h-14 items-center rounded-full border border-line bg-white/90 pr-2 pl-1.5 shadow-search backdrop-blur-md transition-shadow focus-within:shadow-lift max-sm:h-[52px] sm:h-16">
         <button
           ref={cityButtonRef}
           type="button"
@@ -48,7 +56,7 @@ export function SearchPill({
           aria-haspopup="dialog"
           aria-expanded={pickerOpen}
           onClick={() => onPickerOpenChange(!pickerOpen)}
-          className="flex h-11 max-w-[45%] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-ink transition hover:bg-track active:scale-[0.97] sm:h-12 sm:px-4"
+          className="flex h-11 max-w-[45%] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-ink transition hover:bg-track active:scale-[0.97] max-[359px]:gap-1 max-[359px]:px-2 sm:h-12 sm:px-4"
         >
           <MapPin size={16} strokeWidth={2} aria-hidden className="shrink-0" />
           <span className="sr-only">Cidade: </span>
@@ -80,8 +88,8 @@ export function SearchPill({
             onChange={(e) => onChange(e.target.value)}
             enterKeyHint="search"
             autoComplete="off"
-            placeholder={narrow ? "Buscar" : "Buscar locais, restaurantes ou bairros"}
-            className="h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-base text-ellipsis text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+            placeholder={narrow ? "Buscar locais" : "Buscar locais, restaurantes ou bairros"}
+            className="h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-base text-ellipsis text-ink outline-none placeholder:text-muted max-sm:placeholder:text-[15px] max-[359px]:px-1 max-[359px]:placeholder:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
           {value !== "" && (
             <button

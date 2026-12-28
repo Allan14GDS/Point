@@ -11,7 +11,7 @@ const SHORT: Partial<Record<EstablishmentCategory, string>> = {
 
 /**
  * Faixa de categorias estilo Airbnb: ícone acima, rótulo curto abaixo, barra animada no ativo.
- * Sangra de ponta a ponta no mobile, sem scrollbar.
+ * No mobile (< md) quebra em duas linhas centralizadas (4 + 3), sem rolagem; a partir de `md`, linha única.
  */
 export function CategoryStrip({
   categories,
@@ -23,7 +23,7 @@ export function CategoryStrip({
   onChange: (next: EstablishmentCategory | null) => void;
 }) {
   return (
-    <div role="group" aria-label="Categorias" className="category-strip -mx-4 flex gap-1 overflow-x-auto border-b border-line px-4 md:mx-0 md:justify-center md:px-0">
+    <div role="group" aria-label="Categorias" className="category-strip flex justify-center border-b border-line max-md:mx-auto max-md:max-w-sm max-md:flex-wrap md:gap-1 md:overflow-x-auto">
       {categories.map((c) => {
         const Icon = CATEGORY_ICON[c];
         const active = value === c;
@@ -35,11 +35,11 @@ export function CategoryStrip({
             aria-label={CATEGORY_LABEL[c]}
             onClick={() => onChange(active ? null : c)}
             whileTap={{ scale: 0.94 }}
-            className={`group/cat relative flex min-w-[72px] shrink-0 flex-col items-center gap-1 px-3 pt-1.5 pb-2 text-xs font-semibold whitespace-nowrap transition duration-300 active:scale-[0.97] ${
+            className={`group/cat relative flex min-w-[72px] shrink-0 flex-col items-center gap-1 px-3 pt-1.5 pb-2 text-xs font-semibold whitespace-nowrap transition duration-300 active:scale-[0.97] max-md:w-1/4 max-md:min-w-0 max-md:gap-0.5 max-md:px-0 max-md:pt-1 max-md:pb-1.5 max-md:text-[11px] max-md:leading-4 ${
               active ? "text-night" : "text-neutral-800 hover:text-night"
             }`}
           >
-            <Icon size={20} strokeWidth={active ? 2 : 1.6} aria-hidden />
+            <Icon size={20} strokeWidth={active ? 2 : 1.6} aria-hidden className="max-md:size-[18px]" />
             <span>{SHORT[c] ?? CATEGORY_LABEL[c]}</span>
             {active && (
               <motion.span

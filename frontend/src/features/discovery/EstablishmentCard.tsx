@@ -68,7 +68,7 @@ export function EstablishmentCard({
           slug={place.slug}
           showLabel={false}
           vignette={false}
-          className="aspect-[4/3] rounded-2xl"
+          className="aspect-[4/3] rounded-2xl max-sm:aspect-[16/10]"
         >
           <span aria-hidden className="absolute inset-0 rounded-2xl ring-1 ring-black/[0.06] ring-inset" />
           <CoverStatusPill compact status={place.status} timeZone={place.timezone} className="absolute top-3 left-3" />
@@ -143,7 +143,7 @@ function FeaturedEventLine({ event, timeZone }: { event: NonNullable<Establishme
 export function EstablishmentCardSkeleton() {
   return (
     <li aria-hidden className="min-w-0">
-      <div className="skeleton aspect-[4/3] rounded-2xl" />
+      <div className="skeleton aspect-[4/3] rounded-2xl max-sm:aspect-[16/10]" />
       <div className="space-y-2 px-1 pt-3">
         <div className="flex justify-between gap-6">
           <div className="skeleton h-5 w-2/3 rounded-lg" />

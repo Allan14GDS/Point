@@ -105,7 +105,7 @@ body {
   }
 }
 
-/* Tira de categorias: sangra de ponta a ponta no mobile, sem scrollbar e sem corte abrupto. */
+/* Tira de categorias: sem scrollbar aparente (no mobile ela quebra em linhas e não rola). */
 .category-strip {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -113,12 +113,6 @@ body {
 }
 .category-strip::-webkit-scrollbar {
   display: none;
-}
-@media (max-width: 767px) {
-  .category-strip {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 24px), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 24px), transparent);
-  }
 }
 
 /* Pulso dos sinais de tempo real. */

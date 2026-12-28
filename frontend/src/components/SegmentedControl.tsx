@@ -24,7 +24,7 @@ export function SegmentedControl<T extends string>({
 }) {
   const layoutId = useId();
   return (
-    <div role="radiogroup" aria-label={label} className={`rounded-full p-1 ${glass ? "border border-line bg-white/90 backdrop-blur-md" : "bg-track"} ${
+    <div role="radiogroup" aria-label={label} className={`rounded-full p-1 ${glass ? "border border-line bg-white/90 backdrop-blur-md max-md:p-0.5" : "bg-track"} ${
         fitMobile ? "grid w-full auto-cols-fr grid-flow-col sm:inline-flex sm:w-auto" : block ? "grid auto-cols-fr grid-flow-col" : "inline-flex max-w-full"
       }`}>
       {options.map((o) => {
@@ -36,7 +36,7 @@ export function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.id)}
-            className={`relative min-h-10 rounded-full md:min-h-9 px-2 text-xs font-semibold whitespace-nowrap sm:px-3.5 sm:text-sm transition active:scale-[0.97] ${
+            className={`relative min-h-10 rounded-full md:min-h-9 px-2 text-xs font-semibold whitespace-nowrap sm:px-3.5 sm:text-sm transition active:scale-[0.97] ${glass ? "max-md:min-h-11" : ""} ${
               on ? "text-ink" : "text-muted hover:text-ink"
             }`}
           >

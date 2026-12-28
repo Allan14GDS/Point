@@ -159,7 +159,7 @@ export function HomePage() {
       <main className="mx-auto max-w-6xl pb-36 md:pb-28">
         <TonightHero />
 
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-4 max-md:pb-2">
           {/* Busca e filtros na mesma largura: as bordas ficam alinhadas. */}
           <div className="mx-auto w-full max-w-2xl">
             <SearchPill
@@ -174,7 +174,7 @@ export function HomePage() {
               onPickerOpenChange={setPickerOpen}
               cityButtonRef={cityButtonRef}
             />
-            <div className="mt-3 flex flex-col items-center gap-1 sm:flex-row sm:justify-between sm:gap-3">
+            <div className="mt-3 max-md:mt-2 flex flex-col items-center gap-1 sm:flex-row sm:justify-between sm:gap-3">
               <SegmentedControl glass fitMobile label="Qual é a sua vibe?" options={VIBE_FILTERS} value={vibe} onChange={setVibe} />
               <div className="rounded-full border border-line bg-white/75 pr-2 pl-1 backdrop-blur-md">
                 <OpenNowToggle checked={openNow} onChange={setOpenNow} />
