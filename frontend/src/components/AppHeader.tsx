@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { motion } from "framer-motion";
 import { CalendarDays, Compass, LayoutDashboard, MapPin } from "lucide-react";
@@ -17,12 +18,31 @@ const NAV = [
  * Header translúcido: marca, cidade (informativa), navegação Início/Agenda (md+), "Meu Painel" (só dono) e conta.
  * No mobile a navegação e a conta ficam na barra inferior (MobileBottomNav), então o header fica enxuto.
  */
-export function AppHeader({ city = DEFAULT_CITY, desktopOnly = false }: { city?: string | null; desktopOnly?: boolean }) {
+export function AppHeader({
+  city = DEFAULT_CITY,
+  desktopOnly = false,
+  onCityClick,
+}: {
+  city?: string | null;
+  desktopOnly?: boolean;
+  /** Na Home o selo da cidade abre o seletor; nas demais telas é só informativo. */
+  onCityClick?: () => void;
+}) {
   const { user } = useAuth();
   const { pathname } = useLocation();
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 8);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const CityTag = onCityClick ? "button" : "span";
   return (
     <header
-      className={`sticky top-0 z-30 border-b border-line/80 bg-canvas/80 backdrop-blur-xl ${desktopOnly ? "hidden md:block" : ""}`}
+      className={`sticky top-0 z-30 border-b transition-colors duration-300 ${
+        scrolled ? "border-black/[0.04] bg-white/70 backdrop-blur-xl" : "border-transparent"
+      } ${desktopOnly ? "hidden md:block" : ""}`}
     >
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 items-center gap-3">
@@ -30,10 +50,16 @@ export function AppHeader({ city = DEFAULT_CITY, desktopOnly = false }: { city?:
             <PointLogo />
           </Link>
           {city && (
-            <span className="inline-flex min-w-0 items-center gap-1.5 truncate rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-muted shadow-soft">
-              <MapPin size={14} strokeWidth={1.8} aria-hidden className="shrink-0 text-brand" />
+            <CityTag
+              {...(onCityClick && { type: "button" as const, onClick: onCityClick, "data-city-trigger": true })}
+              className={`inline-flex min-h-8 min-w-0 items-center gap-1 rounded-full border border-line bg-white/70 px-2.5 text-xs font-semibold text-ink ${
+                onCityClick ? "transition hover:bg-white active:scale-[0.97]" : ""
+              }`}
+            >
+              <MapPin size={13} strokeWidth={2} aria-hidden className="shrink-0" />
+              <span className="sr-only">{onCityClick ? "Trocar cidade, atual: " : "Cidade: "}</span>
               <span className="truncate">{city}</span>
-            </span>
+            </CityTag>
           )}
         </div>
 
@@ -45,7 +71,7 @@ export function AppHeader({ city = DEFAULT_CITY, desktopOnly = false }: { city?:
                 key={to}
                 to={to}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${
+                className={`relative flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition active:scale-[0.97] ${
                   active ? "text-ink" : "text-muted hover:text-ink"
                 }`}
               >
@@ -68,7 +94,7 @@ export function AppHeader({ city = DEFAULT_CITY, desktopOnly = false }: { city?:
           {user?.role === "ESTABLISHMENT_OWNER" && (
             <Link
               to="/painel"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-peach px-3.5 text-sm font-semibold text-hot transition-colors hover:bg-peach-strong"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm font-semibold text-ink transition hover:bg-track active:scale-[0.97]"
             >
               <LayoutDashboard size={16} strokeWidth={1.8} aria-hidden />
               Meu Painel

@@ -1,9 +1,35 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/features/auth/AuthContext";
+
+const OPENINGS = ["O que temos", "Qual a boa"];
+const KEY = "point.heroOpening";
+
+/** A outra frase em relação à carga anterior nesta aba; na primeira (ou sem storage), sorteia. */
+function nextOpening(): number {
+  try {
+    const last = sessionStorage.getItem(KEY);
+    if (last !== null) return last === "0" ? 1 : 0;
+  } catch {
+    // storage bloqueado: sorteia abaixo
+  }
+  return Math.floor(Math.random() * OPENINGS.length);
+}
 
 export function TonightHero() {
   const { user } = useAuth();
   const firstName = user?.name.trim().split(/\s+/)[0];
+  // Escolhida uma vez por visita: não troca no meio da leitura.
+  const [opening] = useState(nextOpening);
+
+  // Grava no efeito (não no inicializador, que o StrictMode executa duas vezes).
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(KEY, String(opening));
+    } catch {
+      // storage bloqueado: fica o sorteio
+    }
+  }, [opening]);
 
   return (
     <motion.section
@@ -11,13 +37,15 @@ export function TonightHero() {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="px-4 pt-8 pb-5"
+      className="relative px-4 pt-6 pb-5 text-center"
     >
-      {firstName && <p className="text-sm font-semibold text-hot">Oi, {firstName}!</p>}
-      <h1 id="hero-title" className="mt-0.5 text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-5xl">
-        O que temos <span className="text-brand">pra hoje?</span>
+      {/* Halo claro: mantém o texto legível sobre o céu alaranjado. */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(closest-side,rgb(255_255_255/0.9)_0%,rgb(255_255_255/0.65)_55%,transparent_100%)]" />
+      {firstName && <p className="text-sm font-semibold text-night">Oi, {firstName}!</p>}
+      <h1 id="hero-title" className="mt-0.5 text-3xl leading-tight font-extrabold tracking-tight text-balance text-night sm:text-5xl">
+        {OPENINGS[opening]} <span className="text-hot">para hoje?</span>
       </h1>
-      <p className="mt-2 text-base text-muted sm:text-lg">Descubra a sua cidade de um jeito novo.</p>
+      <p className="mx-auto mt-2 w-fit rounded-full text-base font-medium text-neutral-800 max-sm:bg-white/60 max-sm:shadow-[0_0_16px_12px_rgb(255_255_255/0.6)] sm:text-lg sm:text-neutral-700/90">Descubra a sua cidade de um jeito novo.</p>
     </motion.section>
   );
 }
