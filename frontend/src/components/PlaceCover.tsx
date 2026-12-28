@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useReducedMotion } from "framer-motion";
 import { statusLabel } from "@/features/chat/ChatStatusBadge";
+import { formatTime } from "@/lib/format";
 import { CATEGORY_LABEL, type EstablishmentCategory, type OperatingStatus } from "@/features/establishments/types";
 
 type Pattern = "night" | "terracotta" | "sand";
@@ -135,7 +136,7 @@ export function PlaceCover({
     <div className={`relative isolate overflow-hidden ${className}`}>
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        className="absolute inset-0 -z-10 transition-transform duration-500 ease-out group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         style={{ backgroundImage: t.mesh }}
       >
         <svg focusable="false" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full opacity-80">
@@ -175,21 +176,29 @@ export function CoverStatusPill({
   status,
   timeZone,
   className = "",
+  compact = false,
 }: {
   status: OperatingStatus;
   timeZone: string;
   className?: string;
+  /** Versão enxuta e estática dos cards: "Até 06h", "Aberto" ou "Fechado". */
+  compact?: boolean;
 }) {
   const reduceMotion = useReducedMotion();
+  const short = !status.open
+    ? "Fechado"
+    : status.closesAt
+      ? `Até ${formatTime(status.closesAt, timeZone).replace(":00", "h").replace(":", "h")}`
+      : "Aberto";
   return (
     <span
-      className={`inline-flex max-w-[70%] items-center gap-1.5 rounded-full bg-stone-950/55 px-2.5 py-1 text-xs font-semibold text-white tabular-nums backdrop-blur-md ${className}`}
+      className={`inline-flex max-w-[70%] items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-xs font-semibold text-white tabular-nums backdrop-blur-md ${className}`}
     >
       <span className="relative flex size-2 shrink-0" aria-hidden>
-        {status.open && !reduceMotion && <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/80" />}
+        {status.open && !compact && !reduceMotion && <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/80" />}
         <span className={`relative inline-flex size-2 rounded-full ${status.open ? "bg-emerald-400" : "bg-white/60"}`} />
       </span>
-      <span className="truncate">{statusLabel(status, timeZone)}</span>
+      <span className="truncate">{compact ? short : statusLabel(status, timeZone)}</span>
     </span>
   );
 }

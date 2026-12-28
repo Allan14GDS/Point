@@ -1,10 +1,11 @@
 import { Link } from "react-router";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { Flame, Users } from "lucide-react";
+import { type Ref } from "react";
+import { motion, type Variants } from "framer-motion";
+import { Users } from "lucide-react";
 import { CoverStatusPill, PlaceCover } from "@/components/PlaceCover";
 import { EVENT_TYPE_LABEL } from "@/features/events/api";
 import { EVENT_ICON } from "@/features/events/eventIcons";
-import { formatEventDay, formatTime } from "@/lib/format";
+import { formatEventDay, formatTime, formatUpcoming } from "@/lib/format";
 import {
   CATEGORY_LABEL,
   priceLabel,
@@ -13,38 +14,51 @@ import {
 import { movementOf } from "@/features/establishments/movement";
 
 export const pointPath = (establishmentId: string) => `/estabelecimentos/${establishmentId}`;
-export const chatPath = (establishmentId: string) => `/estabelecimentos/${establishmentId}/chat`;
 
-/** Entrada em cascata: o pai (lista) orquestra o stagger de 0.05s; cada card sobe com spring natural. */
-export const LIST_VARIANTS: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.05 } },
-};
+/** Entrada em cascata curta (28ms por card, com teto para páginas seguintes). */
 const ITEM_VARIANTS: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 260, damping: 24 } },
+  hidden: { opacity: 0, y: 14 },
+  show: (index: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 260, damping: 26, delay: Math.min(index, 8) * 0.028 },
+  }),
+  exit: { opacity: 0, scale: 0.97, transition: { duration: 0.15 } },
 };
-const STATIC_VARIANTS: Variants = { hidden: { opacity: 1 }, show: { opacity: 1 } };
+
+/** Ponto pulsante: exclusivo dos sinais de tempo real ("Bombando" e "Rolando agora"). */
+function LiveDot() {
+  return <span aria-hidden className="radar relative size-1.5 shrink-0 rounded-full bg-brand text-brand" />;
+}
 
 export function EstablishmentCard({
   place,
   trending,
+  index,
+  ref,
 }: {
   place: EstablishmentSummary;
   /** O point mais movimentado da noite (movimento alto): único com o selo "Bombando". */
   trending: boolean;
+  index: number;
+  /** Usado pelo AnimatePresence (popLayout) para medir o card que sai. */
+  ref?: Ref<HTMLLIElement>;
 }) {
-  const reduceMotion = useReducedMotion();
   const movement = movementOf(place);
   const open = place.status.open;
   const where = [CATEGORY_LABEL[place.category], place.neighborhood ?? place.city].join(" · ");
 
   return (
     <motion.li
-      layout={reduceMotion ? false : "position"}
-      variants={reduceMotion ? STATIC_VARIANTS : ITEM_VARIANTS}
+      ref={ref}
+      layout="position"
+      custom={index}
+      variants={ITEM_VARIANTS}
+      initial="hidden"
+      animate="show"
+      exit="exit"
       transition={{ layout: { type: "spring", stiffness: 260, damping: 28 } }}
-      whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+      whileTap={{ scale: 0.97 }}
       className="group min-w-0"
     >
       {/* O card inteiro é o link: check-in e chat ficam na página do point. */}
@@ -56,10 +70,11 @@ export function EstablishmentCard({
           vignette={false}
           className="aspect-[4/3] rounded-2xl"
         >
-          <CoverStatusPill status={place.status} timeZone={place.timezone} className="absolute top-3 left-3" />
+          <span aria-hidden className="absolute inset-0 rounded-2xl ring-1 ring-black/[0.06] ring-inset" />
+          <CoverStatusPill compact status={place.status} timeZone={place.timezone} className="absolute top-3 left-3" />
           {trending && open && (
-            <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-hot shadow-soft">
-              <Flame size={14} strokeWidth={2} aria-hidden />
+            <span className="absolute top-3 right-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+              <LiveDot />
               Bombando
             </span>
           )}
@@ -67,23 +82,29 @@ export function EstablishmentCard({
 
         <div className="space-y-1 px-1 pt-3">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="min-w-0 truncate text-base font-bold tracking-tight text-ink">{place.name}</h2>
-            <span className="shrink-0 text-sm text-muted">
+            <h2 className="min-w-0 truncate text-base font-bold text-ink">{place.name}</h2>
+            <span className="shrink-0 text-sm text-muted tabular-nums">
               <span className="sr-only">Faixa de preço </span>
               {priceLabel(place.priceTier)}
             </span>
           </div>
           <p className="truncate text-sm text-muted">{where}</p>
 
-          {open && (
-            <p className="flex items-center gap-1.5 text-sm font-medium text-ink tabular-nums">
-              <Users size={15} strokeWidth={1.8} aria-hidden className={movement.level === "high" ? "text-brand" : "text-muted"} />
+          {open ? (
+            <p className="flex items-center gap-1.5 text-sm text-muted tabular-nums">
+              <Users size={15} strokeWidth={1.8} aria-hidden className="shrink-0" />
               <span className="truncate">
                 {movement.label}
                 {place.checkinCount > 0 && ` · ${place.checkinCount} aqui`}
-                {place.checkedIn && <span className="text-ok"> · Você está aqui</span>}
+                {place.checkedIn && <span className="font-semibold text-ok"> · Você está aqui</span>}
               </span>
             </p>
+          ) : (
+            place.status.nextOpensAt && (
+              <p className="truncate text-sm text-muted tabular-nums">
+                Abre {formatUpcoming(place.status.nextOpensAt, place.timezone)}
+              </p>
+            )
           )}
 
           {place.featuredEvent && <FeaturedEventLine event={place.featuredEvent} timeZone={place.timezone} />}
@@ -98,15 +119,22 @@ export function EstablishmentCard({
 function FeaturedEventLine({ event, timeZone }: { event: NonNullable<EstablishmentSummary["featuredEvent"]>; timeZone: string }) {
   const ongoing = new Date(event.startsAt).getTime() <= Date.now();
   if (!ongoing && formatEventDay(event.startsAt, timeZone) !== "Hoje") return null;
-  const when = ongoing ? "Rolando agora" : `Hoje ${formatTime(event.startsAt, timeZone)}`;
   const Icon = EVENT_ICON[event.type];
   return (
-    <p className="flex items-center gap-1.5 text-sm text-muted">
-      <Icon size={15} strokeWidth={1.8} aria-hidden className="shrink-0 text-brand" />
+    <p className="flex items-center gap-1.5 text-sm text-ink">
+      {ongoing ? (
+        <span className="grid w-[15px] shrink-0 place-items-center">
+          <LiveDot />
+        </span>
+      ) : (
+        <Icon size={15} strokeWidth={1.8} aria-hidden className="shrink-0 text-muted" />
+      )}
       <span className="sr-only">{EVENT_TYPE_LABEL[event.type]}: </span>
-      <span className="shrink-0 font-semibold text-hot tabular-nums">{when}</span>
+      <span className={`shrink-0 font-semibold tabular-nums ${ongoing ? "text-hot" : ""}`}>
+        {ongoing ? "Rolando agora" : `Hoje ${formatTime(event.startsAt, timeZone)}`}
+      </span>
       <span aria-hidden>·</span>
-      <span className="truncate">{event.title}</span>
+      <span className="truncate font-medium">{event.title}</span>
     </p>
   );
 }

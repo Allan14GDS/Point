@@ -2,17 +2,19 @@
 
 @theme {
   /* Paleta Point: clara, acolhedora, bege quente + laranja vibrante. */
-  --color-canvas: #faf5ef; /* fundo da aplicação */
+  --color-canvas: #fcfaf8; /* fundo da aplicação */
   --color-card: #ffffff; /* cards e modais */
-  --color-line: #eae0d5; /* bordas hairline */
-  --color-hair: #f1e8de; /* divisórias internas */
-  --color-track: #f2e8dc; /* trilho do segmented control */
+  --color-line: rgb(0 0 0 / 0.06); /* bordas hairline */
+  --color-hair: rgb(0 0 0 / 0.05); /* divisórias internas */
+  --color-track: #f3f1ef; /* trilho do segmented control */
   --color-peach: #fff1e6; /* chips inativos, sidebar B2B, destaques */
   --color-peach-strong: #ffe3cf; /* hover sobre pêssego */
-  --color-sand: #f1e7dc; /* skeletons */
+  --color-sand: #efecea; /* skeletons */
   --color-brand: #f96316; /* laranja Point */
   --color-brand-hover: #e0520b;
   --color-ink: #1c1e21; /* texto principal */
+  --color-night: #18181b; /* ações primárias neutras: o laranja fica para marca, busca e tempo real */
+  --color-night-hover: #3f3f46;
   --color-muted: #66605a; /* texto secundário */
   --color-ok-bg: #e2f5ea; /* aberto / tranquilo */
   --color-ok: #166534;
@@ -36,8 +38,11 @@ body,
   min-height: 100dvh;
 }
 
-h1, h2, h3 {
-  letter-spacing: -0.02em;
+/* Em @layer base para os utilitários tracking-* poderem sobrescrever. */
+@layer base {
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
 }
 
 body {
@@ -46,11 +51,6 @@ body {
   -webkit-font-smoothing: antialiased;
   background-color: var(--color-canvas);
   color: var(--color-ink);
-  /* Canvas vivo: glow quente muito sutil no topo que se dissolve no bege da vitrine. */
-  background-image:
-    radial-gradient(70% 420px at 50% -60px, rgba(255, 190, 140, 0.34), rgba(255, 190, 140, 0) 72%),
-    radial-gradient(40% 320px at 100% 0%, rgba(249, 99, 22, 0.08), rgba(249, 99, 22, 0) 70%);
-  background-repeat: no-repeat;
   /* Respeita notch/home indicator quando empacotado (PWA/Capacitor). */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
@@ -63,7 +63,7 @@ body {
  */
 @layer base {
   :where(a, button, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-night);
     outline-offset: 2px;
   }
   :where(input, textarea, select):focus,
@@ -76,14 +76,14 @@ body {
   background: var(--color-peach-strong);
 }
 
-/* Skeleton areia: pulsa suave e para com prefers-reduced-motion. */
-@keyframes point-sand {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
+/* Skeleton com shimmer diagonal; parado com prefers-reduced-motion. */
+@keyframes point-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
 }
 .skeleton {
-  background-color: var(--color-sand);
-  animation: point-sand 1.6s ease-in-out infinite;
+  background: linear-gradient(110deg, var(--color-sand) 40%, #f9f7f5 50%, var(--color-sand) 60%) 100% 0 / 300% 100%;
+  animation: point-shimmer 1.6s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
@@ -114,8 +114,14 @@ body {
 .category-strip::-webkit-scrollbar {
   display: none;
 }
+@media (max-width: 767px) {
+  .category-strip {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 24px), transparent);
+  }
+}
 
-/* Radar pulsante do selo "Ao vivo". */
+/* Pulso dos sinais de tempo real. */
 @keyframes point-radar {
   0% { transform: scale(1); opacity: 0.7; }
   100% { transform: scale(2.6); opacity: 0; }

@@ -1,68 +1,123 @@
-import { type RefObject } from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, Search, X } from "lucide-react";
+import { useCallback, useState, type RefObject } from "react";
+import { AnimatePresence } from "framer-motion";
+import { MapPin, Search, X } from "lucide-react";
+import { CityPicker } from "./CityPicker";
+import { cityLabel, type City } from "./city";
 
-/** Busca em pílula estilo Airbnb: campo limpo, limpar e botão circular laranja. */
+/** Pílula única estilo Airbnb: cidade ativa | busca. */
 export function SearchPill({
   value,
   onChange,
   onSubmit,
   inputRef,
   maxLength,
+  city,
+  onCityChange,
+  pickerOpen,
+  onPickerOpenChange,
+  cityButtonRef,
 }: {
   value: string;
   onChange: (next: string) => void;
   onSubmit: () => void;
   inputRef: RefObject<HTMLInputElement | null>;
   maxLength: number;
+  city: City;
+  onCityChange: (next: City) => void;
+  pickerOpen: boolean;
+  onPickerOpenChange: (open: boolean) => void;
+  cityButtonRef: RefObject<HTMLButtonElement | null>;
 }) {
-  const typing = value !== "";
+  const [narrow] = useState(() => window.matchMedia("(max-width: 639px)").matches);
+
+  const closePicker = useCallback(
+    (restoreFocus: boolean) => {
+      onPickerOpenChange(false);
+      if (restoreFocus) cityButtonRef.current?.focus({ preventScroll: true });
+    },
+    [onPickerOpenChange, cityButtonRef],
+  );
+
   return (
-    <form
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSubmit();
-        inputRef.current?.blur();
-      }}
-      className="flex h-12 items-center rounded-full border border-[#EAE0D5] bg-white pr-1.5 pl-5 shadow-soft transition-all duration-300 focus-within:border-[#F96316] focus-within:ring-4 focus-within:ring-[#F96316]/12"
-    >
-      <label htmlFor="home-search" className="sr-only">
-        Buscar bares, restaurantes ou bairros
-      </label>
-      <input
-        ref={inputRef}
-        id="home-search"
-        type="search"
-        value={value}
-        maxLength={maxLength}
-        onChange={(e) => onChange(e.target.value)}
-        enterKeyHint="search"
-        autoComplete="off"
-        placeholder="Buscar bares ou bairros"
-        className="h-full min-w-0 flex-1 border-0 bg-transparent pr-3 text-base text-ink shadow-none ring-0 outline-none placeholder:text-muted/70 focus:outline-none focus:ring-0 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
-      />
-      {typing && (
+    <div className="relative">
+      <div className="flex h-14 items-center rounded-full border border-line bg-white/90 pr-2 pl-1.5 shadow-search backdrop-blur-md transition-shadow focus-within:shadow-lift sm:h-16">
         <button
+          ref={cityButtonRef}
           type="button"
-          onClick={() => {
-            onChange("");
-            inputRef.current?.focus();
-          }}
-          aria-label="Limpar busca"
-          className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-peach hover:text-ink"
+          data-city-trigger
+          aria-haspopup="dialog"
+          aria-expanded={pickerOpen}
+          onClick={() => onPickerOpenChange(!pickerOpen)}
+          className="flex h-11 max-w-[45%] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-ink transition hover:bg-track active:scale-[0.97] sm:h-12 sm:px-4"
         >
-          <X size={16} strokeWidth={1.8} aria-hidden />
+          <MapPin size={16} strokeWidth={2} aria-hidden className="shrink-0" />
+          <span className="sr-only">Cidade: </span>
+          <span className="truncate">
+            {city.name}
+            {city.state && <span className="max-sm:sr-only">, {city.state}</span>}
+          </span>
         </button>
-      )}
-      <motion.button
-        type="submit"
-        whileTap={{ scale: 0.92 }}
-        aria-label="Buscar"
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-[#F96316] text-white shadow-sm transition-colors hover:bg-[#E0520B]"
-      >
-        {typing ? <ArrowRight size={18} strokeWidth={2.2} aria-hidden /> : <Search size={18} strokeWidth={2.2} aria-hidden />}
-      </motion.button>
-    </form>
+        <span aria-hidden className="mx-1 h-7 w-px shrink-0 bg-line sm:mx-2" />
+
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit();
+            inputRef.current?.blur();
+          }}
+          className="flex min-w-0 flex-1 items-center"
+        >
+          <label htmlFor="home-search" className="sr-only">
+            Buscar locais, restaurantes ou bairros em {cityLabel(city)}
+          </label>
+          <input
+            ref={inputRef}
+            id="home-search"
+            type="search"
+            value={value}
+            maxLength={maxLength}
+            onChange={(e) => onChange(e.target.value)}
+            enterKeyHint="search"
+            autoComplete="off"
+            placeholder={narrow ? "Buscar" : "Buscar locais, restaurantes ou bairros"}
+            className="h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-base text-ellipsis text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+          />
+          {value !== "" && (
+            <button
+              type="button"
+              onClick={() => {
+                onChange("");
+                inputRef.current?.focus();
+              }}
+              aria-label="Limpar busca"
+              className="mr-1 grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-track hover:text-ink active:scale-[0.97]"
+            >
+              <X size={16} strokeWidth={1.8} aria-hidden />
+            </button>
+          )}
+          <button
+            type="submit"
+            aria-label="Buscar"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-white transition hover:bg-brand-hover active:scale-[0.97]"
+          >
+            <Search size={18} strokeWidth={2.2} aria-hidden />
+          </button>
+        </form>
+      </div>
+
+      <AnimatePresence>
+        {pickerOpen && (
+          <CityPicker
+            value={city}
+            onClose={closePicker}
+            onSelect={(next) => {
+              onCityChange(next);
+              closePicker(true);
+            }}
+          />
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

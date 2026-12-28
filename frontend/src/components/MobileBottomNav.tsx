@@ -15,7 +15,7 @@ const ROLE_LABEL: Record<UserRole, string> = {
 const HIDDEN_ON = ["/estabelecimentos/:id/chat", "/entrar", "/cadastro"];
 export const hidesBottomNav = (pathname: string) => HIDDEN_ON.some((p) => matchPath({ path: p, end: true }, pathname));
 
-const tab = "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors";
+const tab = "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition active:scale-[0.97]";
 
 function TabBody({ icon: Icon, label, active }: { icon: LucideIcon; label: string; active: boolean }) {
   return (
@@ -24,7 +24,7 @@ function TabBody({ icon: Icon, label, active }: { icon: LucideIcon; label: strin
         <motion.span
           layoutId="bottom-nav-active"
           aria-hidden
-          className="absolute top-0 h-0.5 w-8 rounded-full bg-brand"
+          className="absolute top-0 h-0.5 w-8 rounded-full bg-night"
           transition={{ type: "spring", stiffness: 500, damping: 36 }}
         />
       )}
@@ -56,13 +56,13 @@ export function MobileBottomNav() {
   const home = pathname === "/" || pathname.startsWith("/estabelecimentos");
   const agenda = pathname.startsWith("/agenda");
   const panel = pathname.startsWith("/painel");
-  const cls = (active: boolean) => `${tab} ${active ? "text-hot" : "text-muted"}`;
+  const cls = (active: boolean) => `${tab} ${active ? "text-ink" : "text-muted"}`;
 
   return (
     <>
       <nav
         aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EAE0D5] bg-white/90 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/90 backdrop-blur-xl md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="mx-auto flex max-w-md items-stretch px-2">
