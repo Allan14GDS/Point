@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { AppHeader } from "@/components/AppHeader";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { establishmentsApi, type ListFilters } from "@/features/establishments/api";
 import { CATEGORY_LABEL, type EstablishmentCategory, type EstablishmentSummary } from "@/features/establishments/types";
@@ -10,7 +10,6 @@ import { EstablishmentCard, EstablishmentCardSkeleton, LIST_VARIANTS } from "./E
 import { CategoryStrip } from "./CategoryStrip";
 import { OpenNowToggle } from "./OpenNowToggle";
 import { SearchPill } from "./SearchPill";
-import { SpotlightBanner } from "./SpotlightBanner";
 import { TonightHero } from "./TonightHero";
 
 type ListState =
@@ -97,12 +96,6 @@ export function HomePage() {
     }
   }
 
-  function updateCheckin(id: string, patch: Partial<EstablishmentSummary>) {
-    setState((s) =>
-      s.kind === "ready" ? { ...s, items: s.items.map((p) => (p.id === id ? { ...p, ...patch } : p)) } : s,
-    );
-  }
-
   function clearFilters() {
     setSearch("");
     setDebouncedSearch("");
@@ -118,7 +111,6 @@ export function HomePage() {
     if (state.kind !== "ready") return [];
     return vibe === "all" ? state.items : state.items.filter((p) => movementOf(p).level === vibe);
   }, [state, vibe]);
-  const showSpotlight = !hasFilters && state.kind === "ready" && !state.refreshing && top !== undefined;
   const first = state.kind === "ready" ? state.items[0] : undefined;
   const city = first ? `${first.city}, ${first.state}` : undefined;
 
@@ -128,7 +120,7 @@ export function HomePage() {
       <main className="mx-auto max-w-6xl pb-24 md:pb-12">
         <TonightHero />
 
-        <div className="px-4 pt-1 pb-3">
+        <div className="px-4 pb-4">
           <SearchPill
             value={search}
             onChange={setSearch}
@@ -136,31 +128,24 @@ export function HomePage() {
             inputRef={searchRef}
             maxLength={MAX_QUERY}
           />
-          <div className="mt-4">
-            <CategoryStrip categories={CATEGORY_CHIPS} value={category} onChange={setCategory} />
-          </div>
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <span id="vibe-label" className="shrink-0 text-sm font-semibold text-ink">
-                Qual é a sua vibe?
-              </span>
-              <SegmentedControl fitMobile label="Qual é a sua vibe?" options={VIBE_FILTERS} value={vibe} onChange={setVibe} />
-            </div>
-            <div className="self-start sm:self-auto">
+          <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <SegmentedControl fitMobile label="Qual é a sua vibe?" options={VIBE_FILTERS} value={vibe} onChange={setVibe} />
+            <div className="self-end sm:self-auto">
               <OpenNowToggle checked={openNow} onChange={setOpenNow} />
             </div>
+          </div>
+          <div className="mt-1">
+            <CategoryStrip categories={CATEGORY_CHIPS} value={category} onChange={setCategory} />
           </div>
         </div>
 
       <section
         aria-label="Estabelecimentos"
         aria-busy={state.kind === "loading" || (state.kind === "ready" && state.refreshing)}
-        className="px-4 pt-2"
+        className="px-4"
       >
-        <AnimatePresence initial={false}>{showSpotlight && top && <SpotlightBanner key="spotlight" place={top} />}</AnimatePresence>
-
         {state.kind === "loading" && (
-          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2, 3].map((i) => (
               <EstablishmentCardSkeleton key={i} />
             ))}
@@ -212,15 +197,10 @@ export function HomePage() {
                   variants={LIST_VARIANTS}
                   initial="hidden"
                   animate="show"
-                  className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                  className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3"
                 >
                   {visible.map((place) => (
-                    <EstablishmentCard
-                      key={place.id}
-                      place={place}
-                      trending={place.id === trendingId}
-                      onCheckinChange={updateCheckin}
-                    />
+                    <EstablishmentCard key={place.id} place={place} trending={place.id === trendingId} />
                   ))}
                 </motion.ul>
               </>

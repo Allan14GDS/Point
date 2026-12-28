@@ -112,6 +112,7 @@ export function PlaceCover({
   slug,
   className = "",
   showLabel = true,
+  vignette = true,
   children,
 }: {
   category: EstablishmentCategory;
@@ -120,6 +121,8 @@ export function PlaceCover({
   className?: string;
   /** Rótulo da categoria na base esquerda (sobre a vinheta). */
   showLabel?: boolean;
+  /** Escurecimento na base, para texto sobre a foto. */
+  vignette?: boolean;
   children?: ReactNode;
 }) {
   const t = THEME[category];
@@ -154,7 +157,9 @@ export function PlaceCover({
           />
         )}
       </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent" />
+      {vignette && (
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-stone-950/75 via-stone-950/15 to-transparent" />
+      )}
       {showLabel && (
         <span className="absolute bottom-3 left-4 text-xs font-semibold tracking-wide text-white/90 drop-shadow-sm">
           {CATEGORY_LABEL[category]}

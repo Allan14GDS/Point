@@ -35,11 +35,11 @@ export function CategoryStrip({
             aria-label={CATEGORY_LABEL[c]}
             onClick={() => onChange(active ? null : c)}
             whileTap={{ scale: 0.94 }}
-            className={`group/cat relative flex min-w-[76px] shrink-0 flex-col items-center gap-1.5 px-3 pt-2 pb-3 text-xs font-semibold whitespace-nowrap transition-colors duration-300 ${
+            className={`group/cat relative flex min-w-[72px] shrink-0 flex-col items-center gap-1 px-3 pt-1.5 pb-2 text-xs font-semibold whitespace-nowrap transition-colors duration-300 ${
               active ? "text-ink" : "text-muted/70 hover:text-ink"
             }`}
           >
-            <Icon size={24} strokeWidth={active ? 2 : 1.6} aria-hidden className={active ? "text-brand" : ""} />
+            <Icon size={20} strokeWidth={active ? 2 : 1.6} aria-hidden className={active ? "text-brand" : ""} />
             <span>{SHORT[c] ?? CATEGORY_LABEL[c]}</span>
             {active && (
               <motion.span
