@@ -1,0 +1,90 @@
+# ── Segredos e ambiente ─────────────────────────────────────────────
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.der
+secrets/
+application-prod*
+application-secret*
+application-*.local.yml
+
+# ── Dumps e dados de banco ──────────────────────────────────────────
+*.dump
+*.bak
+*.backup
+*.sqlite*
+*.db
+
+# ── Migrations e scripts SQL (ficam somente no disco local) ─────────
+backend/src/main/resources/db/
+*.sql
+
+# ── Logs ────────────────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+hs_err_pid*
+
+# ── Backend (Java / Maven / Spring) ─────────────────────────────────
+backend/target/
+target/
+*.class
+*.jar
+*.war
+!backend/.mvn/wrapper/maven-wrapper.jar
+*.hprof
+
+# ── Frontend (Node / Vite) ──────────────────────────────────────────
+node_modules/
+frontend/dist/
+dist/
+.vite/
+*.tsbuildinfo
+coverage/
+*.local
+
+# ── IDE e sistema operacional ───────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.DS_Store
+._*
+.AppleDouble
+Thumbs.db
+*.swp
+*~
+
+# ── Arquivos locais do Claude Code (CLAUDE.md continua versionado) ──
+.claude/settings.local.json
+.claude/projects/
+CLAUDE.local.md
+
+# ── Documentos e mídia soltos na raiz (apresentações, enunciados, prints) ──
+/*.pdf
+/*.doc
+/*.docx
+/*.ppt
+/*.pptx
+/*.png
+/*.jpg
+/*.jpeg
+/*.zip
+/*.tar.gz

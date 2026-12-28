@@ -1,0 +1,11 @@
+# Perfil de desenvolvimento local (docker compose na raiz). NÃO usar em produção.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/point
+    username: point
+    password: point
+
+point:
+  security:
+    jwt:
+      secret: dev-only-secret-change-me-at-least-32-bytes!!

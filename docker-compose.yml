@@ -1,0 +1,14 @@
+# Postgres local para desenvolvimento (mesma versão major do Supabase).
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: point
+      POSTGRES_USER: point
+      POSTGRES_PASSWORD: point
+    ports:
+      - "5432:5432"
+    volumes:
+      - point-pg:/var/lib/postgresql/data
+volumes:
+  point-pg:

@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: point-api
+  datasource:
+    # Supabase: use a connection string "Session pooler" (porta 5432) ou a conexão direta.
+    # O "Transaction pooler" (6543) não suporta prepared statements do JDBC sem ajustes.
+    url: ${POINT_DB_URL}
+    username: ${POINT_DB_USER}
+    password: ${POINT_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${POINT_DB_POOL_SIZE:10}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # schema é responsabilidade exclusiva do Flyway
+    # Não definir hibernate.jdbc.time_zone: ele desloca colunas TIME (LocalTime) pelo fuso da JVM,
+    # corrompendo os horários de funcionamento. Instant <-> TIMESTAMPTZ já é gravado em UTC sem ele.
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+point:
+  security:
+    jwt:
+      secret: ${POINT_JWT_SECRET}
+      issuer: ${POINT_JWT_ISSUER:point-api}
+      ttl: ${POINT_JWT_TTL:24h}
+  cors:
+    allowed-origins: ${POINT_CORS_ORIGINS:http://localhost:5173}
