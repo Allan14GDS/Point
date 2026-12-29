@@ -18,7 +18,8 @@ export function sessionFrom(response: AuthResponse): Session {
 }
 
 export function isExpired(session: Session, now = Date.now()): boolean {
-  return new Date(session.expiresAt).getTime() <= now;
+  // Negado de propósito: data ilegível (NaN) conta como expirada.
+  return !(new Date(session.expiresAt).getTime() > now);
 }
 
 export function loadSession(): Session | null {
@@ -37,9 +38,17 @@ export function loadSession(): Session | null {
 }
 
 export function saveSession(session: Session): void {
-  localStorage.setItem(KEY, JSON.stringify(session));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(session));
+  } catch {
+    // storage bloqueado ou cheio: a sessão vale só em memória
+  }
 }
 
 export function clearSession(): void {
-  localStorage.removeItem(KEY);
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // storage bloqueado: a sessão em memória é encerrada mesmo assim
+  }
 }

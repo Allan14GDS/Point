@@ -112,4 +112,4 @@ O projeto nasce como **Web Mobile-First (preparado para PWA)** para validação 
 
 ## 6. Fluxo de Trabalho
 * **Versionamento Git é feito manualmente no terminal pelo desenvolvedor.** O Claude Code **não** executa `git init`, `add`, `commit`, `push` (nem equivalentes) neste projeto, a menos que seja pedido explicitamente.
-* Antes de dar uma entrega por concluída: `cd backend && ./mvnw test` e `cd frontend && npm run typecheck && npm run build`.
+* Antes de dar uma entrega por concluída: `cd backend && ./mvnw test` e `cd frontend && npm run typecheck && npm test && npm run build`.
