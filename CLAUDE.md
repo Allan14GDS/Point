@@ -168,10 +168,10 @@ O projeto nasce como **Web Mobile-First (preparado para PWA)** para validação 
 <o que o revisor precisa olhar e o que ficou sem teste>
 ```
 
-### 6.4. Checklist rápido de revisão (antes de aprovar o PR)
-Para revisar o diff (auto-revisão ou segunda passagem no Cursor):
-- [ ] Algum endpoint ou consulta ficou sem checagem de posse (`owner_id`), papel ou assinatura no backend?
-- [ ] Algum cálculo de data/hora usou fuso da JVM/navegador em vez do fuso IANA do local ou quebrou o corte às `06:00`?
-- [ ] Alguma listagem introduziu N+1 ou ficou sem paginação segura?
-- [ ] Algum teste passaria mesmo se a correção fosse revertida?
-- [ ] Há mudança fora do escopo, `console.log` com dado sensível ou arquivo de teste vazando no bundle/CSS de produção?
+### 6.4. Checklist interno de revisão do diff (não vai no texto do PR)
+Conferir no diff antes de entregar a tarefa (auto-revisão do agente ou revisão no Cursor):
+- Todos os endpoints/consultas do painel e do usuário validam posse (`owner_id`), papel e assinatura no backend.
+- Cálculos de data/hora usam o fuso IANA do estabelecimento e respeitam o corte às `06:00` (nunca fuso da JVM/navegador).
+- Nenhuma listagem introduziu consulta N+1 ou ficou sem paginação segura.
+- Todo teste novo de bug realmente falha se a correção for revertida.
+- Não há mudança fora do escopo, `console.log` com dado sensível nem código de teste vazando no bundle/CSS de produção.
