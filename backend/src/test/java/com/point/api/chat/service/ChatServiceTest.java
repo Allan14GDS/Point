@@ -80,7 +80,7 @@ class ChatServiceTest {
     private static OperatingStatus abertoNaNoiteDeSexta(ScheduleSource source, String reason) {
         OperatingWindow window = new OperatingWindow(FRIDAY, ZonedDateTime.of(FRIDAY.atTime(22, 0), SP),
                 ZonedDateTime.of(FRIDAY.plusDays(1).atTime(5, 0), SP), source, reason);
-        return OperatingStatus.openIn(window);
+        return OperatingStatus.openIn(window, FRIDAY);
     }
 
     private void autorAna() {

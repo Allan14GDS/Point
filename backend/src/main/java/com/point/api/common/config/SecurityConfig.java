@@ -1,5 +1,6 @@
 package com.point.api.common.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,6 +26,8 @@ import java.util.List;
  * {@code /api/owner/**} exige login e, via {@code @PreAuthorize} nos controllers, a role de dono ou admin
  * (o 403 sai como ProblemDetail com code {@code FORBIDDEN}; a posse do local é checada em {@code OwnerAccess}).
  * O {@code sub} do token é o UUID do usuário e o claim {@code roles} vira authorities {@code ROLE_*}.
+ * Token apresentado e inválido/expirado é 401 também em rota pública (nunca vira visitante em silêncio): o
+ * frontend descarta a sessão vencida e refaz a leitura sem token.
  */
 @Configuration
 @EnableMethodSecurity
@@ -37,6 +40,9 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Sem isto, erro não tratado vira 401 para anônimo (o dispatch interno para /error era barrado).
+                        // Só o dispatch de erro: GET /error direto continua exigindo login.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         // Descoberta e leitura do chat são públicas; escrever exige login.

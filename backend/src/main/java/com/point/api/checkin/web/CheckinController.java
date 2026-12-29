@@ -6,7 +6,6 @@ import com.point.api.checkin.web.dto.CheckinResponse;
 import com.point.api.checkin.web.dto.CheckinSummaryResponse;
 import com.point.api.common.security.AuthenticatedUser;
 import com.point.api.checkin.web.dto.CheckinFeedResponse;
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -36,7 +35,7 @@ public class CheckinController {
     @ResponseStatus(HttpStatus.CREATED)
     public CheckinResponse create(@PathVariable UUID establishmentId,
                                   @AuthenticationPrincipal Jwt jwt,
-                                  @Valid @RequestBody(required = false) CheckinRequest request) {
+                                  @RequestBody(required = false) CheckinRequest request) {
         CheckinRequest body = request == null ? new CheckinRequest(null, null, null) : request;
         return checkinService.checkIn(establishmentId, AuthenticatedUser.id(jwt), body.isAnonymous(),
                 body.vibeTags(), body.caption());

@@ -38,4 +38,14 @@ public class OwnerAccess {
         }
         return establishment;
     }
+
+    /**
+     * Como {@link #requireManageable}, e serializa as alterações de horário do mesmo local até o commit: sem a
+     * trava, substituições simultâneas da grade colidem (ou se misturam) e o upsert de exceção responde 201 duas vezes.
+     */
+    public Establishment requireManageableForUpdate(UUID establishmentId, UUID userId) {
+        Establishment establishment = requireManageable(establishmentId, userId);
+        establishmentRepository.lockById(establishmentId);
+        return establishment;
+    }
 }

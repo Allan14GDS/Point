@@ -1,5 +1,6 @@
 package com.point.api.owner.service;
 
+import com.point.api.common.web.Pages;
 import com.point.api.common.error.ApiException;
 import com.point.api.common.web.PageResponse;
 import com.point.api.establishment.domain.Establishment;
@@ -44,7 +45,7 @@ public class OwnerEventService {
     @Transactional(readOnly = true)
     public PageResponse<EventResponse> list(UUID establishmentId, UUID ownerId, Integer page, Integer size) {
         Establishment e = access.requireOwned(establishmentId, ownerId);
-        int p = page == null ? 0 : Math.max(page, 0);
+        int p = Pages.index(page);
         int s = size == null ? 20 : Math.clamp(size, 1, 50);
         Instant now = clock.instant();
         Slice<EventPromo> slice = eventRepository.findCurrent(establishmentId, now,
@@ -66,7 +67,7 @@ public class OwnerEventService {
         if (!effectiveEnd.isAfter(now)) {
             throw ApiException.badRequest("EVENT_IN_PAST", "Esse evento já terminou: escolha uma data futura.");
         }
-        if (starts.isAfter(now.plus(MAX_AHEAD))) {
+        if (starts.isAfter(now.plus(MAX_AHEAD)) || (ends != null && ends.isAfter(now.plus(MAX_AHEAD)))) {
             throw ApiException.badRequest("INVALID_PERIOD", "Agende com no máximo 1 ano de antecedência.");
         }
 
