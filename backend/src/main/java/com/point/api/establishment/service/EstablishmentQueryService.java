@@ -46,7 +46,8 @@ import java.util.stream.Collectors;
 /**
  * Descoberta ("O que temos pra hoje?") e página do point.
  *
- * <p>Listagem: filtros de banco (assinatura, {@code category}, {@code q}) → status e check-ins da noite em
+ * <p>Listagem: filtros de banco (assinatura, {@code category}, {@code q},
+ * {@code city}, {@code state}) → status e check-ins da noite em
  * lote (4 consultas, independentemente do tamanho) → filtro {@code openNow} → ordenação
  * <b>abertos agora, mais check-ins na noite, nome</b> → paginação. Como o aberto/fechado e a noite
  * operacional dependem do fuso e das exceções de cada local, a ordenação é feita em memória sobre os
@@ -59,6 +60,7 @@ public class EstablishmentQueryService {
     public static final int DEFAULT_PAGE_SIZE = 20;
     public static final int MAX_PAGE_SIZE = 50;
     public static final int MAX_QUERY_LENGTH = 80;
+    public static final int MAX_CITY_LENGTH = 100;
 
     /** Assinaturas que aparecem na descoberta. PAST_DUE e CANCELED ficam fora. */
     static final Set<SubscriptionStatus> LISTED = EnumSet.of(SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIAL);
@@ -91,10 +93,13 @@ public class EstablishmentQueryService {
      * @param q       trecho do nome, bairro ou cidade (opcional)
      * @param category categoria exata (opcional; 400 INVALID_CATEGORY se desconhecida)
      * @param openNow  true = só os abertos agora
+     * @param city     nome exato da cidade, sem diferenciar caixa, acentos ou espaços (opcional)
+     * @param state    UF de 2 letras (opcional; sem ela, a cidade vale em qualquer estado)
      * @param userId   usuário logado (para o estado de check-in) ou nulo para visitante
      */
     @Transactional(readOnly = true)
     public PageResponse<EstablishmentSummaryResponse> list(String q, String category, Boolean openNow,
+                                                           String city, String state,
                                                            Integer page, Integer size, UUID userId) {
         int p = Pages.index(page);
         int s = size == null ? DEFAULT_PAGE_SIZE : Math.clamp(size, 1, MAX_PAGE_SIZE);
@@ -109,6 +114,18 @@ public class EstablishmentQueryService {
                 throw ApiException.badRequest("INVALID_QUERY", "A busca deve ter no máximo %d caracteres.".formatted(MAX_QUERY_LENGTH));
             }
             spec = spec.and(EstablishmentSpecifications.textMatches(q));
+        }
+        if (city != null && !city.isBlank()) {
+            if (city.strip().length() > MAX_CITY_LENGTH) {
+                throw ApiException.badRequest("INVALID_CITY", "A cidade deve ter no máximo %d caracteres.".formatted(MAX_CITY_LENGTH));
+            }
+            spec = spec.and(EstablishmentSpecifications.cityEquals(city));
+        }
+        if (state != null && !state.isBlank()) {
+            if (!state.strip().matches("[A-Za-z]{2}")) {
+                throw ApiException.badRequest("INVALID_STATE", "O estado deve ser a sigla com 2 letras.");
+            }
+            spec = spec.and(EstablishmentSpecifications.state(state.strip()));
         }
         // Ordem estável de base (nome, id); o resto é desempatado pelo comparador abaixo.
         List<Establishment> candidates = establishmentRepository.findAll(spec, Sort.by("name").and(Sort.by("id")));

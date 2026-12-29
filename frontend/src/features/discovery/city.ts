@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
-import type { EstablishmentSummary } from "@/features/establishments/types";
 
-/** Cidade em que o usuário está buscando. A API ainda não filtra por cidade: o filtro é no cliente. */
+/** Cidade em que o usuário está buscando. Vai como `city`/`state` para a API, que filtra. */
 export interface City {
   name: string;
   /** UF; ausente quando o usuário digita só o nome. */
@@ -21,9 +20,6 @@ export const cityLabel = (c: City) => (c.state ? `${c.name}, ${c.state}` : c.nam
 
 /** Sem acentos, caixa ou espaços sobrando: "sao  paulo" casa com "São Paulo". */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
-
-export const inCity = (p: Pick<EstablishmentSummary, "city" | "state">, c: City) =>
-  fold(p.city) === fold(c.name) && (!c.state || fold(p.state) === fold(c.state));
 
 export const sameCity = (a: City, b: City) => cityLabel(a) === cityLabel(b);
 

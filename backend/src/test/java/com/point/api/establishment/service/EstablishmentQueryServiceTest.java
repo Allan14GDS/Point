@@ -117,7 +117,7 @@ class EstablishmentQueryServiceTest {
         when(featuredEventService.featuredFor(anyCollection(), any(Instant.class))).thenReturn(Map.of());
 
         // Act
-        PageResponse<EstablishmentSummaryResponse> page = queryService.list(null, null, null, null, null, null);
+        PageResponse<EstablishmentSummaryResponse> page = queryService.list(null, null, null, null, null, null, null, null);
 
         // Assert
         assertEquals(List.of("Beta Aberto", "Zeta Aberto", "Alfa Fechado"), nomes(page));
@@ -130,7 +130,7 @@ class EstablishmentQueryServiceTest {
 
         // Act
         ApiException ex = assertThrows(ApiException.class,
-                () -> queryService.list(null, "karaoke", null, null, null, null));
+                () -> queryService.list(null, "karaoke", null, null, null, null, null, null));
 
         // Assert
         assertEquals("INVALID_CATEGORY", ex.getCode());
@@ -166,7 +166,7 @@ class EstablishmentQueryServiceTest {
         when(featuredEventService.featuredFor(anyCollection(), any(Instant.class))).thenReturn(Map.of());
 
         // Act
-        PageResponse<EstablishmentSummaryResponse> page = queryService.list(null, null, true, null, null, null);
+        PageResponse<EstablishmentSummaryResponse> page = queryService.list(null, null, true, null, null, null, null, null);
 
         // Assert
         assertTrue(page.items().isEmpty());
@@ -181,7 +181,7 @@ class EstablishmentQueryServiceTest {
         when(featuredEventService.featuredFor(anyCollection(), any(Instant.class))).thenReturn(Map.of());
 
         // Act
-        PageResponse<EstablishmentSummaryResponse> page = queryService.list(null, null, null, null, null, null);
+        PageResponse<EstablishmentSummaryResponse> page = queryService.list(null, null, null, null, null, null, null, null);
 
         // Assert
         assertEquals(List.of("Alfa", "Bravo", "cora"), nomes(page)); // A-Z sem distinguir maiúsculas
@@ -194,8 +194,8 @@ class EstablishmentQueryServiceTest {
         when(featuredEventService.featuredFor(anyCollection(), any(Instant.class))).thenReturn(Map.of());
 
         // Act
-        PageResponse<EstablishmentSummaryResponse> ultima = queryService.list(null, null, null, 0, 3, null);
-        PageResponse<EstablishmentSummaryResponse> alemDaUltima = queryService.list(null, null, null, 1, 3, null);
+        PageResponse<EstablishmentSummaryResponse> ultima = queryService.list(null, null, null, null, null, 0, 3, null);
+        PageResponse<EstablishmentSummaryResponse> alemDaUltima = queryService.list(null, null, null, null, null, 1, 3, null);
 
         // Assert
         assertEquals(3, ultima.items().size());

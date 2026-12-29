@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cityLabel, inCity, parseCity } from "./city";
+import { cityLabel, parseCity } from "./city";
 
 const KEY = "point.city";
 
@@ -80,29 +80,5 @@ describe("cidade ativa no storage", () => {
     act(() => city.setCity({ name: "Vitória", state: "ES" }));
 
     expect(result.current.name).toBe("Vitória");
-  });
-});
-
-describe("filtro de estabelecimentos pela cidade", () => {
-  const places = [
-    { city: "Guarapari", state: "ES" },
-    { city: "São Paulo", state: "SP" },
-    { city: "SAO PAULO ", state: "sp" },
-    { city: "Vitória", state: "ES" },
-    { city: "Vitória", state: "BA" },
-  ];
-  const filter = (typed: string) => places.filter((p) => inCity(p, parseCity(typed)!));
-
-  it("ignora acentos, caixa e espaços", () => {
-    expect(filter("sao paulo")).toEqual([places[1], places[2]]);
-  });
-
-  it("respeita a UF quando informada", () => {
-    expect(filter("Vitória, ES")).toEqual([places[3]]);
-  });
-
-  it("sem UF, aceita o nome em qualquer estado", () => {
-    expect(filter("vila velha")).toEqual([]);
-    expect(places.filter((p) => inCity(p, { name: "vitoria" }))).toEqual([places[3], places[4]]);
   });
 });
