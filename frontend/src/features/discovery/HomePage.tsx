@@ -13,13 +13,15 @@ import { OpenNowToggle } from "./OpenNowToggle";
 import { SearchPill } from "./SearchPill";
 import { TonightHero } from "./TonightHero";
 import { useTheme } from "@/lib/theme";
-import { cityLabel, DEFAULT, inCity, sameCity, setCity, useCity } from "./city";
+import { cityLabel, DEFAULT, sameCity, setCity, useCity } from "./city";
 
 type ListState =
   | { kind: "loading" }
   | { kind: "error" }
   | {
       kind: "ready";
+      /** Cidade a que os itens pertencem: de outra cidade, eles não podem ir para a tela. */
+      cityKey: string;
       items: EstablishmentSummary[];
       page: number;
       hasNext: boolean;
@@ -76,7 +78,7 @@ function SunsetBackdrop() {
 export function HomePage() {
   const { token } = useAuth();
   const { theme } = useTheme();
-  const [state, setState] = useState<ListState>({ kind: "loading" });
+  const [loaded, setState] = useState<ListState>({ kind: "loading" });
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [category, setCategory] = useState<EstablishmentCategory | null>(null);
@@ -88,6 +90,9 @@ export function HomePage() {
   const searchRef = useRef<HTMLInputElement>(null);
   const cityButtonRef = useRef<HTMLButtonElement>(null);
   const city = useCity();
+  const cityKey = cityLabel(city);
+  /** Logo após a troca de cidade (antes mesmo do efeito pedir a nova lista), o que há é o skeleton. */
+  const state: ListState = loaded.kind === "ready" && loaded.cityKey !== cityKey ? { kind: "loading" } : loaded;
   const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
@@ -96,30 +101,36 @@ export function HomePage() {
   }, [search]);
 
   const filters = useMemo<ListFilters>(
-    () => ({ q: debouncedSearch, category, openNow }),
-    [debouncedSearch, category, openNow],
+    () => ({
+      q: debouncedSearch,
+      category,
+      openNow,
+      city: city.name,
+      ...(city.state && { state: city.state }),
+    }),
+    [debouncedSearch, category, openNow, city.name, city.state],
   );
   const hasFilters = debouncedSearch !== "" || category !== null || openNow || vibe !== "all";
 
   const loadFirst = useCallback(() => {
     const id = ++requestId.current;
-    setState((s) => (s.kind === "ready" ? { ...s, refreshing: true } : { kind: "loading" }));
+    setState((s) => (s.kind === "ready" && s.cityKey === cityKey ? { ...s, refreshing: true } : { kind: "loading" }));
     establishmentsApi
       .list(0, PAGE_SIZE, token, filters)
       .then((p) => {
         if (id === requestId.current)
-          setState({ kind: "ready", items: p.items, page: 0, hasNext: p.hasNext, loadingMore: false, refreshing: false });
+          setState({ kind: "ready", cityKey, items: p.items, page: 0, hasNext: p.hasNext, loadingMore: false, refreshing: false });
       })
       .catch(() => {
         if (id === requestId.current) setState({ kind: "error" });
       });
-  }, [token, filters]);
+  }, [token, filters, cityKey]);
 
-  // Recarrega ao entrar/sair (o "você está aqui" depende do usuário) e ao mudar busca/filtros.
+  // Recarrega ao entrar/sair (o "você está aqui" depende do usuário) e ao mudar cidade/busca/filtros.
   useEffect(loadFirst, [loadFirst]);
 
   async function loadMore() {
-    if (state.kind !== "ready" || state.loadingMore) return;
+    if (state.kind !== "ready" || state.loadingMore || state.refreshing) return;
     const id = requestId.current;
     setState({ ...state, loadingMore: true });
     try {
@@ -131,6 +142,7 @@ export function HomePage() {
           : s,
       );
     } catch {
+      if (id !== requestId.current) return;
       setState((s) => (s.kind === "ready" ? { ...s, loadingMore: false } : s));
     }
   }
@@ -143,17 +155,13 @@ export function HomePage() {
     setVibe("all");
   }
 
-  /** A API ainda não filtra por cidade: recorta o que já foi carregado. */
-  const cityItems = useMemo(
-    () => (state.kind === "ready" ? state.items.filter((p) => inCity(p, city)) : []),
-    [state, city],
-  );
-  const top = useMemo(() => topPlace(cityItems), [cityItems]);
+  const items = state.kind === "ready" ? state.items : undefined;
+  const top = useMemo(() => topPlace(items ?? []), [items]);
   // "Bombando" é escasso: só o #1 da noite, e só se o movimento for realmente alto.
   const trendingId = top && movementOf(top).level === "high" ? top.id : null;
   const visible = useMemo(
-    () => (vibe === "all" ? cityItems : cityItems.filter((p) => movementOf(p).level === vibe)),
-    [cityItems, vibe],
+    () => (items ?? []).filter((p) => vibe === "all" || movementOf(p).level === vibe),
+    [items, vibe],
   );
   const awayFromDefault = !sameCity(city, DEFAULT);
 
@@ -227,7 +235,7 @@ export function HomePage() {
         {state.kind === "ready" && visible.length === 0 && !state.refreshing && (
           <div className="rounded-3xl border border-line bg-card px-6 py-10 text-center">
             <p className="font-semibold text-ink">
-              {awayFromDefault && cityItems.length === 0
+              {awayFromDefault && state.items.length === 0
                 ? `Ainda não há points em ${cityLabel(city)}${hasFilters ? " com esses filtros" : ""}.`
                 : hasFilters
                   ? "Nenhum point com esses filtros."
@@ -239,7 +247,7 @@ export function HomePage() {
                 : "Logo os bares, restaurantes e eventos da cidade aparecem nesta lista."}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {awayFromDefault && cityItems.length === 0 && (
+              {awayFromDefault && state.items.length === 0 && (
                 <button
                   type="button"
                   onClick={() => setCity(DEFAULT)}
@@ -277,7 +285,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={loadMore}
-                disabled={state.loadingMore}
+                disabled={state.loadingMore || state.refreshing}
                 className="mt-8 min-h-11 w-full rounded-full border border-line bg-card text-sm font-semibold text-ink transition hover:bg-track active:scale-[0.97] disabled:opacity-60"
               >
                 {state.loadingMore ? "Carregando…" : "Ver mais points"}
