@@ -6,6 +6,10 @@ export interface ListFilters {
   q?: string;
   category?: EstablishmentCategory | null;
   openNow?: boolean;
+  /** Nome exato da cidade (a API ignora caixa, acentos e espaços). */
+  city?: string;
+  /** UF; sem ela, a cidade vale em qualquer estado. */
+  state?: string;
 }
 
 /** O token é opcional: com ele, a API informa também se o usuário já fez check-in na noite. */
@@ -16,6 +20,8 @@ export const establishmentsApi = {
     if (filters.q?.trim()) params.set("q", filters.q.trim());
     if (filters.category) params.set("category", filters.category);
     if (filters.openNow) params.set("openNow", "true");
+    if (filters.city?.trim()) params.set("city", filters.city.trim());
+    if (filters.state) params.set("state", filters.state);
     return apiFetch<Page<EstablishmentSummary>>(`/api/establishments?${params}`, {}, token ?? undefined);
   },
 

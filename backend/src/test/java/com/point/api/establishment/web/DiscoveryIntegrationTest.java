@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -192,5 +193,95 @@ class DiscoveryIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tonightOverride").doesNotExist())
                 .andExpect(jsonPath("$.menuUrl").doesNotExist());
+    }
+
+    private void setState(UUID place, String state) {
+        jdbc.update("UPDATE establishments SET state = ? WHERE id = ?", state, place);
+    }
+
+    @Test
+    void filtraPorCidadeAntesDaPaginacao() throws Exception {
+        // Na ordem global (nome), os de Recife ocupam as primeiras páginas inteiras.
+        for (String name : List.of("A1", "A2", "A3")) {
+            place(name, "BAR", null, "Recife", true);
+        }
+        for (String name : List.of("Z1", "Z2", "Z3")) {
+            place(name, "BAR", null, "Guarapari", true);
+        }
+
+        mvc.perform(get("/api/establishments").param("city", "Guarapari").param("size", "2"))
+                .andExpect(jsonPath("$.items[*].name", contains("Z1", "Z2")))
+                .andExpect(jsonPath("$.hasNext").value(true));
+        mvc.perform(get("/api/establishments").param("city", "Guarapari").param("size", "2").param("page", "1"))
+                .andExpect(jsonPath("$.items[*].name", contains("Z3")))
+                .andExpect(jsonPath("$.hasNext").value(false));
+    }
+
+    @Test
+    void cidadeEhIgualdadeIgnorandoAcentosCaixaEEspacos() throws Exception {
+        place("Sampa A", "BAR", null, "São Paulo", true);
+        UUID sampaB = place("Sampa B", "BAR", null, "  SAO   PAULO ", true);
+        setState(sampaB, "SP");
+        place("Vizinho", "BAR", null, "São Paulo do Potengi", true);
+        place("Interior", "BAR", null, "Conceição da Barra", true);
+
+        for (String typed : List.of("São Paulo", "sao paulo", "  SÃO \t PAULO  ",
+                java.text.Normalizer.normalize("São Paulo", java.text.Normalizer.Form.NFD))) {
+            assertThat(names("city", typed)).as(typed).containsExactly("Sampa A", "Sampa B");
+        }
+        assertThat(names("city", "conceicao da barra")).containsExactly("Interior");
+        assertThat(names("city", "CONCEIÇÃO DA BARRA")).containsExactly("Interior");
+        assertThat(names("city", "Paulo")).isEmpty();      // igualdade, não "contém"
+        assertThat(names("city", "Vila Velha")).isEmpty();
+        assertThat(names("city", "   ")).hasSize(4);       // em branco = sem filtro
+    }
+
+    @Test
+    void estadoSeparaCidadesHomonimasEFuncionaSozinho() throws Exception {
+        UUID es = place("Capixaba", "BAR", null, "Vitória", true);
+        setState(es, "ES");
+        UUID ba = place("Baiano", "BAR", null, "Vitória", true);
+        setState(ba, "BA");
+        place("Pernambucano", "BAR", null, "Recife", true);
+
+        assertThat(names("city", "vitoria")).containsExactly("Baiano", "Capixaba");
+        assertThat(names("city", "vitoria", "state", "es")).containsExactly("Capixaba");
+        assertThat(names("city", "Vitória", "state", "BA")).containsExactly("Baiano");
+        assertThat(names("state", "pe")).containsExactly("Pernambucano");
+        assertThat(names("state", "  ")).hasSize(3);
+    }
+
+    @Test
+    void curingasNaoTemEfeitoNaCidade() throws Exception {
+        place("Bar", "BAR", null, "Recife", true);
+
+        assertThat(names("city", "%")).isEmpty();
+        assertThat(names("city", "Rec%")).isEmpty();
+        assertThat(names("city", "Recif_")).isEmpty();
+    }
+
+    @Test
+    void cidadeCombinaComOsDemaisFiltrosEExigeAssinatura() throws Exception {
+        place("Bar Aberto", "BAR", null, "Guarapari", true);
+        place("Bar Fechado", "BAR", null, "Guarapari", false);
+        place("Pub Aberto", "PUB", null, "Guarapari", true);
+        place("Bar de Fora", "BAR", null, "Recife", true);
+        UUID vencido = place("Bar Vencido", "BAR", null, "Guarapari", true);
+        jdbc.update("UPDATE establishments SET subscription_status = 'PAST_DUE' WHERE id = ?", vencido);
+
+        assertThat(names("city", "Guarapari")).containsExactly("Bar Aberto", "Pub Aberto", "Bar Fechado");
+        assertThat(names("city", "Guarapari", "q", "bar")).containsExactly("Bar Aberto", "Bar Fechado");
+        assertThat(names("city", "Guarapari", "category", "BAR", "openNow", "true")).containsExactly("Bar Aberto");
+    }
+
+    @Test
+    void cidadeOuEstadoInvalidosDevolvem400() throws Exception {
+        mvc.perform(get("/api/establishments").param("city", "x".repeat(101)))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_CITY"));
+        assertThat(names("city", "x".repeat(100))).isEmpty();
+        for (String state : List.of("E", "ESP", "E1", "%%")) {
+            mvc.perform(get("/api/establishments").param("state", state))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_STATE"));
+        }
     }
 }
