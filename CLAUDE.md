@@ -75,7 +75,7 @@ O projeto nasce como **Web Mobile-First (preparado para PWA)** para validação 
 * **Descoberta (`GET /api/establishments`):** query params opcionais `q` (trecho do nome, bairro ou cidade; case-insensitive, `%`/`_` literais, máx. 80 → 400 `INVALID_QUERY`), `category` (enum, 400 `INVALID_CATEGORY`) e `openNow=true`, mais `page`/`size`. **Ordenação fixa:** abertos agora → mais check-ins na noite operacional vigente → nome A-Z. O aberto/fechado e a noite dependem do fuso/exceções de cada local, então o backend filtra no banco (assinatura, `category`, `q`), calcula status e contagem **em lote** (4 consultas, sem N+1), ordena em memória e pagina. Adequado para uma cidade/região; em escala nacional, materializar o status (cache/job) e ordenar no banco. Busca não ignora acentos (evolução: `unaccent` + `pg_trgm`).
 * **Página do point (`GET /api/establishments/{id}`):** além do resumo, devolve `description`, `address`, `instagramHandle`, `menuUrl`, `regularHours` (sempre 7 linhas, 0=domingo; dia sem linha = fechado; horários são relógio de parede do local) e `tonightOverride` (exceção da **noite operacional vigente**, ex.: "Especial DJ Areia"; nulo se não houver). O frontend destaca a linha da noite atual pela `operationalDate` (madrugada = noite anterior).
 * **Feed "Como está agora" (`GET /api/establishments/{id}/checkins?page&size`, público):** só check-ins **não anônimos** da noite vigente (mais recentes primeiro; `username`, `name`, `createdAt` com o offset do fuso do local, `vibeTags`, `caption`) + resumo: `totalCount`, `anonymousCount` e `topVibes` (top 5, anônimos entram só no agregado). Identidade e legenda de anônimos nunca saem em nenhuma API.
-* **Frontend:** Home (`/`) com busca (debounce), chips "Abertos agora"/categorias e selo "Bombando" apenas no point aberto com mais gente (se o movimento for alto); o card inteiro abre `/estabelecimentos/:id` (check-in e chat ficam só na página do point) e mostra evento apenas se estiver rolando ou começar hoje. A cidade ativa (padrão Guarapari, ES; `features/discovery/city.ts`, salva no `localStorage`) aparece na pílula de busca e no header; como a API não tem parâmetro `city`, o filtro é no cliente sobre os itens carregados. Laranja só em logo, botão de busca, sinais de tempo real e no "para hoje?" do título, que alterna a cada visita entre "O que temos" e "Qual a boa". A página do point (`/estabelecimentos/:id`, pública) trata `403 SUBSCRIPTION_INACTIVE` com a tela "indisponível" e concentra check-in com vibe/legenda, feed, grade de horários, cardápio (`menuUrl`, só http/https) e o botão do chat.
+* **Frontend:** Home (`/`) com busca (debounce), chips "Abertos agora"/categorias e selo "Bombando" apenas no point aberto com mais gente (se o movimento for alto); o card inteiro abre `/estabelecimentos/:id` (check-in e chat ficam só na página do point) e mostra evento apenas se estiver rolando ou começar hoje. A cidade ativa (padrão Guarapari, ES; `features/discovery/city.ts`, salva no `localStorage`) aparece na pílula de busca e no header; como a API não tem parâmetro `city`, o filtro é no cliente sobre os itens carregados. Laranja (`brand`) é a cor de destaque (logo, ações primárias, estados ativos e sinais de tempo real; também o "para hoje?" do título). A abertura do título alterna a cada visita entre "O que temos" e "Qual a boa". A página do point (`/estabelecimentos/:id`, pública) trata `403 SUBSCRIPTION_INACTIVE` com a tela "indisponível" e concentra check-in com vibe/legenda, feed, grade de horários, cardápio (`menuUrl`, só http/https) e o botão do chat.
 * **Agenda & RSVP (`com.point.api.event`):** usa as tabelas da V1 como estão (sem migration); o enum de RSVP é `INTERESTED`/`CONFIRMED` ("Tenho interesse"/"Eu vou"). **Vigente** = ainda não terminou; sem `ends_at`, presume-se 6h a partir do início. Todos os endpoints exigem assinatura `ACTIVE`/`TRIAL` (403 `SUBSCRIPTION_INACTIVE`).
   * `GET /api/establishments/{id}/events?page&size` (público): vigentes e futuros em ordem cronológica, paginado, com `interestedCount`, `confirmedCount` (contagem em lote, 3 consultas por página) e, com token, `myRsvpStatus`. Horários com o offset do fuso do local.
   * `PUT /api/establishments/{id}/events/{eventId}/rsvp` `{status}` (autenticado): registra ou **troca** o RSVP; repetir é idempotente; devolve o evento atualizado. É um **upsert atômico** (`ON CONFLICT (event_id, user_id)`), então requisições simultâneas nunca estouram a unique nem geram 500. Evento de outro estabelecimento → 404 `EVENT_NOT_FOUND`; evento encerrado → 409 `EVENT_ENDED`.
@@ -93,6 +93,10 @@ O projeto nasce como **Web Mobile-First (preparado para PWA)** para validação 
   * `GET/POST /{id}/events`, `DELETE /{id}/events/{eventId}`: `startsAt`/`endsAt` são `LocalDateTime` no **fuso do local** (`INVALID_PERIOD`, `EVENT_IN_PAST`, `INVALID_URL`; máx. 366 dias); exclusão apaga RSVPs por cascade; evento de outro local → 404 `EVENT_NOT_FOUND`.
   * **Frontend (navegação):** rotas `/` (Início), `/agenda` (Agenda da cidade: hero, `SegmentedControl` Hoje/Amanhã/Fds/Todos, cartões-ingresso com RSVP direto, `state.from` para `/agenda` se deslogado, "Ver mais"), páginas do point, chat, auth e painel. No desktop (`md+`) o `AppHeader` tem a navegação Início/Agenda (indicador `layoutId`), pílula da cidade (padrão "Guarapari, ES"), "Meu Painel" (só `ESTABLISHMENT_OWNER`) e conta. No mobile (`< md`) o `MobileBottomNav` fixo (Início, Agenda, Painel p/ dono, Conta com sheet de nome/papel/Sair) some em `/estabelecimentos/:id/chat`, `/entrar` e `/cadastro`; as páginas reservam `pb-24 md:pb-12`. Ícones só `lucide-react` (zero emojis), fonte Plus Jakarta Sans.
   * **Frontend (painel):** `/painel` (lista) e `/painel/estabelecimentos/:id` (abas Resumo & Perfil, Horários & Exceções, Agenda & Promos; abas permanecem montadas) dentro de `RequireAuth roles={PANEL_ROLES}` (USER vê "Área exclusiva para donos"); atalho "Meu Painel" na Home só para `ESTABLISHMENT_OWNER`. Assinatura inativa → painel somente leitura.
+* **Temas e identidade visual:**
+  * Tema padrão `dark` (`#0A0B0F` + mapa isométrico 3D em SVG via `MapBackdrop.tsx`) e tema `light` (visual pôr do sol com `sunset-bg.webp`), persistido em `localStorage` (`point:theme`) e aplicado antes do React por script inline no `index.html` para evitar piscada.
+  * `ThemeToggle` disponível em Home, Agenda, página do local (header no desktop e variante `overlay` sobre a capa no mobile), Login/Cadastro, Chat e Painel B2B (ausente apenas em telas de erro/indisponível).
+  * Arquivos `*.test.*` excluídos da varredura do Tailwind em `frontend/src/styles/index.css` para não poluir o CSS de produção.
 
 ---
 
@@ -112,6 +116,62 @@ O projeto nasce como **Web Mobile-First (preparado para PWA)** para validação 
   * **Quiosque Atlântico** (`BAR`, Meaípe): `PAST_DUE` (fora da vitrine e da agenda da cidade; 403 `SUBSCRIPTION_INACTIVE` no detalhe/chat). Todos os 7 locais pertencem a `dono@point.local`.
   * Totais: 12 eventos/promos sempre vigentes (reexecutar reagenda os já encerrados), 45 RSVPs, 21 check-ins e 24 mensagens de chat na noite vigente (conversa idempotente: só é reescrita se a noite tiver menos mensagens que o roteiro). **Ana não tem RSVP, check-in nem mensagem.** Usuários (12): `ana@point.local` / `dono@point.local`, senha `point-local-123` (mais Beto, Carla, Davi, Lucas, Mariana, Rafael, Juliana, Tiago, Camila e Bruno, todos `<nome>@point.local`).
 
-## 6. Fluxo de Trabalho
-* **Versionamento Git é feito manualmente no terminal pelo desenvolvedor.** O Claude Code **não** executa `git init`, `add`, `commit`, `push` (nem equivalentes) neste projeto, a menos que seja pedido explicitamente.
-* Antes de dar uma entrega por concluída: `cd backend && ./mvnw test` e `cd frontend && npm run typecheck && npm test && npm run build`.
+## 6. Fluxo de Trabalho, Qualidade e PR
+
+### 6.1. Regras obrigatórias de execução
+1. **Escopo cirúrgico:** uma tarefa por vez, um PR por tarefa. Fazer a menor alteração limpa que resolve o pedido, sem refatorações não solicitadas. Se a tarefa contradisser o código atual, **parar e perguntar** antes de editar.
+2. **Test-first em correções de bug:** confirmar no código atual que o problema existe (se não existir, parar e avisar) → escrever primeiro o teste que falha por causa do bug → aplicar a correção mínima → provar que passa. Nunca entregar teste que passaria mesmo sem a correção.
+3. **Testes em toda mudança:** toda nova regra de negócio, endpoint, validação ou fluxo crítico deve vir acompanhada de testes automatizados determinísticos (sem dependência instável de relógio/fuso nem chamadas externas reais).
+4. **Saída real das verificações (nunca dizer apenas "passou"):** reportar sempre os números reais obtidos:
+   * Backend: `cd backend && ./mvnw test`. **Os testes de integração exigem Docker ativo (`Skipped: 0`)**. Se o Docker estiver desligado e a integração for pulada, avisar explicitamente e não considerar a tarefa validada.
+   * Frontend: `cd frontend && npm run typecheck && npm test && npm run build`.
+5. **Segurança, segredos e privacidade:** nunca incluir segredos, credenciais ou dados reais de usuários/clientes em código, testes, logs, prompts ou PRs (usar apenas variáveis de ambiente e dados fictícios). Autenticação, papéis (`@PreAuthorize`), posse (`OwnerAccess`) e assinatura devem ser sempre validados no backend, nunca apenas na tela. Nunca engolir erros silenciosamente nem expor stack traces ou mensagens internas de banco ao navegador.
+6. **Banco de dados e migrations (Flyway):** toda mudança de schema vira uma **nova migration** em `backend/src/main/resources/db/migration/` (nunca editar migrations já aplicadas). Revisar impactos de `ON DELETE`, índices duplicados e concorrência. Nunca rodar scripts diretamente no banco de produção sem aprovação explícita, prévia testada e plano de rollback.
+
+### 6.2. Git, validação manual e abertura de PR
+* **Fluxo em duas etapas com portão humano obrigatório:**
+  1. **Implementação:** implementar, rodar toda a verificação e entregar o resumo técnico, a saída real dos testes, os pontos para teste manual e o **texto do PR já preenchido** no modelo da seção 6.3. **Parar aqui: não executar `git commit`, `git push` nem abrir PR.**
+  2. **Abertura do PR:** **somente após o desenvolvedor testar e validar manualmente e autorizar explicitamente** (ex.: *"testei, pode abrir o PR"*), o Claude pode criar/atualizar a branch, commitar, fazer push e abrir o PR usando o texto aprovado.
+* **Proibições absolutas:** o Claude **nunca** faz merge na `main`, **nunca** executa deploy e **nunca** altera o banco de produção.
+
+### 6.3. Modelo padrão de PR
+
+```markdown
+## Resumo
+<o que o PR resolve, em 1 a 3 frases>
+
+## Causa confirmada
+<apenas para correções de bug: causa raiz com `arquivo:linha`>
+
+## O que mudou
+- <mudança por arquivo ou módulo>
+
+## Como foi testado
+- Teste que falhava antes e passa agora: <classe/arquivo e nome do teste>
+- Backend (`./mvnw test`): Tests run: <n>, Failures: <n>, Errors: <n>, Skipped: <n>
+- Frontend `typecheck`: <resultado>
+- Frontend `npm test`: <n> testes, <n> falhas
+- Frontend `build`: <resultado>
+- Validação manual: <passos e resultado>
+
+## Banco de dados
+- [ ] Não altera o banco
+- [ ] Altera o banco
+  - Migration: <nome>
+  - Onde foi testada: <ambiente>
+  - Rollback: <como reverter>
+
+## Riscos e como voltar atrás
+<riscos e passos para reverter>
+
+## Pontos de atenção / Não testado
+<o que o revisor precisa olhar e o que ficou sem teste>
+```
+
+### 6.4. Checklist rápido de revisão (antes de aprovar o PR)
+Para revisar o diff (auto-revisão ou segunda passagem no Cursor):
+- [ ] Algum endpoint ou consulta ficou sem checagem de posse (`owner_id`), papel ou assinatura no backend?
+- [ ] Algum cálculo de data/hora usou fuso da JVM/navegador em vez do fuso IANA do local ou quebrou o corte às `06:00`?
+- [ ] Alguma listagem introduziu N+1 ou ficou sem paginação segura?
+- [ ] Algum teste passaria mesmo se a correção fosse revertida?
+- [ ] Há mudança fora do escopo, `console.log` com dado sensível ou arquivo de teste vazando no bundle/CSS de produção?
