@@ -224,6 +224,10 @@ class OwnerServicesTest {
         assertApi(() -> profileService.updateProfile(PLACE, OWNER, patch(null, null, null, null, null, null, null, null, "+03:00")), 400, "INVALID_TIMEZONE");
         assertApi(() -> profileService.updateProfile(PLACE, OWNER, patch(null, null, null, null, null, null, null, null, "BRT")), 400, "INVALID_TIMEZONE");
         assertApi(() -> profileService.updateProfile(PLACE, OWNER, patch(null, null, null, null, null, null, null, null, "Foo/Bar")), 400, "INVALID_TIMEZONE");
+        // Offsets Etc/* e apelidos legados não são fusos de região/cidade.
+        for (String tz : List.of("Etc/GMT+3", "Etc/UTC", "US/Pacific", "Brazil/East")) {
+            assertApi(() -> profileService.updateProfile(PLACE, OWNER, patch(null, null, null, null, null, null, null, null, tz)), 400, "INVALID_TIMEZONE");
+        }
         assertApi(() -> profileService.updateProfile(PLACE, OWNER, patch(null, null, null, null, null, null, null, "CASSINO", null)), 400, "INVALID_CATEGORY");
         assertApi(() -> profileService.updateProfile(PLACE, OWNER, patch(null, null, null, null, null, null, List.of("bombando"), null, null)), 400, "INVALID_AMBIENCE_TAG");
         assertApi(() -> profileService.updateProfile(PLACE, OWNER, patch(null, null, null, null, "javascript:alert(1)", null, null, null, null)), 400, "INVALID_URL");

@@ -1,5 +1,6 @@
 package com.point.api.establishment.service;
 
+import com.point.api.common.web.Pages;
 import com.point.api.checkin.service.CheckinStats;
 import com.point.api.checkin.service.CheckinStatsService;
 import com.point.api.common.error.ApiException;
@@ -95,7 +96,7 @@ public class EstablishmentQueryService {
     @Transactional(readOnly = true)
     public PageResponse<EstablishmentSummaryResponse> list(String q, String category, Boolean openNow,
                                                            Integer page, Integer size, UUID userId) {
-        int p = page == null ? 0 : Math.max(page, 0);
+        int p = Pages.index(page);
         int s = size == null ? DEFAULT_PAGE_SIZE : Math.clamp(size, 1, MAX_PAGE_SIZE);
         Instant now = clock.instant();
 
@@ -161,8 +162,10 @@ public class EstablishmentQueryService {
         List<RegularHoursResponse> week = java.util.stream.IntStream.range(0, 7)
                 .mapToObj(dow -> weekRow(dow, byDay.get(dow))).toList();
 
+        // Aberto: a exceção que vale é a da sessão em andamento (pode ter aberto depois da meia-noite).
+        LocalDate scheduleDate = status.open() ? status.currentWindow().operationalDate() : night;
         TonightOverrideResponse override = hourOverrideRepository
-                .findByEstablishmentIdAndOverrideDateBetween(id, night, night).stream().findFirst()
+                .findByEstablishmentIdAndOverrideDateBetween(id, scheduleDate, scheduleDate).stream().findFirst()
                 .map(EstablishmentQueryService::toResponse).orElse(null);
 
         return EstablishmentDetailResponse.from(establishment, OperatingStatusResponse.from(status), stats, week, override);

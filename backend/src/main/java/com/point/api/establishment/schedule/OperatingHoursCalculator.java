@@ -18,11 +18,13 @@ import java.util.function.Function;
  *       uma sessão em andamento tem prioridade).</li>
  *   <li>Para cada noite {@code D}, o horário efetivo vem de {@code scheduleForDate(D)}, que já deve
  *       priorizar a exceção da data sobre o horário padrão do dia da semana.</li>
- *   <li>Se {@code now} cai em {@code [abertura, fechamento)} de alguma janela: ABERTO, e a data
- *       operacional é a da noite da janela.</li>
- *   <li>Caso contrário: FECHADO; a data operacional segue a virada de {@link #OPERATIONAL_DAY_CUTOFF}
- *       (00:00–05:59 pertence à noite anterior) e procura-se a próxima abertura.</li>
+ *   <li>Se {@code now} cai em {@code [abertura, fechamento)} de alguma janela: ABERTO.</li>
+ *   <li>Caso contrário: FECHADO, e procura-se a próxima abertura.</li>
  * </ol>
+ *
+ * <p>A data operacional tem uma única regra, aberto ou fechado: a virada é em {@link #OPERATIONAL_DAY_CUTOFF}
+ * (00:00–05:59 pertence à noite anterior). Assim ela nunca volta atrás quando o local fecha, inclusive em
+ * sessões que começam depois da meia-noite e em locais 24h. Uma sessão que passa das 06:00 muda de noite às 06:00.
  *
  * <p>Exemplo: sexta com padrão 22:00→02:00 e exceção "DJ Areia" 22:00→05:00. Sábado 04:30 → a noite
  * de sexta é resolvida pela exceção, então está ABERTO com data operacional = sexta.
@@ -44,7 +46,7 @@ public final class OperatingHoursCalculator {
         for (LocalDate night : new LocalDate[] {today.minusDays(1), today}) {
             Optional<OperatingWindow> window = scheduleForDate.apply(night).windowFor(night, zone);
             if (window.isPresent() && window.get().contains(now)) {
-                return OperatingStatus.openIn(window.get());
+                return OperatingStatus.openIn(window.get(), operationalDateOf(now, zone));
             }
         }
 

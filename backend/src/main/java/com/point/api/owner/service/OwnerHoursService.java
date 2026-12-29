@@ -1,5 +1,6 @@
 package com.point.api.owner.service;
 
+import com.point.api.common.web.Pages;
 import com.point.api.common.error.ApiException;
 import com.point.api.common.web.PageResponse;
 import com.point.api.establishment.domain.Establishment;
@@ -63,7 +64,7 @@ public class OwnerHoursService {
     /** Substitui a grade inteira (dia ausente = fechado). */
     @Transactional
     public OwnerHoursResponse replaceHours(UUID establishmentId, UUID ownerId, ReplaceHoursRequest request) {
-        Establishment e = access.requireManageable(establishmentId, ownerId);
+        Establishment e = access.requireManageableForUpdate(establishmentId, ownerId);
 
         Set<Integer> seen = new HashSet<>();
         List<EstablishmentRegularHours> rows = new java.util.ArrayList<>();
@@ -94,7 +95,7 @@ public class OwnerHoursService {
     public PageResponse<TonightOverrideResponse> listOverrides(UUID establishmentId, UUID ownerId, Integer page,
                                                                Integer size) {
         Establishment e = access.requireOwned(establishmentId, ownerId);
-        int p = page == null ? 0 : Math.max(page, 0);
+        int p = Pages.index(page);
         int s = size == null ? DEFAULT_OVERRIDES_PAGE : Math.clamp(size, 1, MAX_OVERRIDES_PAGE);
         LocalDate from = today(e).minusDays(1);
         Slice<EstablishmentHourOverride> slice = overrideRepository.findByEstablishmentIdAndOverrideDateGreaterThanEqual(
@@ -106,7 +107,7 @@ public class OwnerHoursService {
     /** Cria ou atualiza a exceção da data (upsert atômico). Devolve também se já existia. */
     @Transactional
     public UpsertResult upsertOverride(UUID establishmentId, UUID ownerId, OverrideRequest r) {
-        Establishment e = access.requireManageable(establishmentId, ownerId);
+        Establishment e = access.requireManageableForUpdate(establishmentId, ownerId);
 
         LocalDate today = today(e);
         if (r.date().isBefore(today.minusDays(1)) || r.date().isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
