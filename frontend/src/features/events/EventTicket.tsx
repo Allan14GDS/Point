@@ -58,7 +58,7 @@ export function EventTicket({
           <p className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-muted uppercase">
             <TypeIcon size={14} strokeWidth={1.8} aria-hidden className="text-brand" />
             {EVENT_TYPE_LABEL[event.type]}
-            {ongoing && <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-white normal-case">Rolando agora</span>}
+            {ongoing && <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-on-brand normal-case">Rolando agora</span>}
           </p>
           <h3 className="mt-1 text-base font-bold tracking-tight break-words text-ink">{event.title}</h3>
           <p className="text-sm text-muted tabular-nums">{formatEventRange(event.startsAt, event.endsAt, timeZone)}</p>
@@ -74,7 +74,7 @@ export function EventTicket({
         {RSVP_BUTTONS.map((b) => {
           const active = event.myRsvpStatus === b.status;
           const cls = `flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold whitespace-nowrap transition-colors ${
-            active ? "bg-brand text-white shadow-soft" : "border border-line bg-white text-hot hover:bg-peach"
+            active ? "bg-brand text-on-brand shadow-soft" : "border border-line bg-raised text-hot hover:bg-peach"
           }`;
           const content = (
             <>

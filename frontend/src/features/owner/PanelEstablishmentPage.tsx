@@ -38,7 +38,7 @@ export function PanelEstablishmentPage() {
         <button
           type="button"
           onClick={retry}
-          className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-white hover:bg-brand-hover"
+          className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-on-brand hover:bg-brand-hover"
         >
           Tentar de novo
         </button>
@@ -71,7 +71,7 @@ export function PanelEstablishmentPage() {
         </div>
         <Link
           to={`/estabelecimentos/${detail.id}`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink shadow-soft transition-colors hover:bg-peach"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-raised px-4 text-sm font-semibold text-ink shadow-soft transition-colors hover:bg-peach"
         >
           Ver página pública
           <ExternalLink size={16} strokeWidth={1.8} aria-hidden className="text-muted" />

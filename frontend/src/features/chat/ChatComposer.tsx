@@ -49,7 +49,7 @@ export function ChatComposer({ disabled, onSend, error, onClearError }: ChatComp
   }
 
   return (
-    <form onSubmit={submit} className="border-t border-line bg-white/85 px-4 pt-3 pb-4 backdrop-blur-xl">
+    <form onSubmit={submit} className="border-t border-line bg-card/85 px-4 pt-3 pb-4 backdrop-blur-xl">
       <AnimatePresence initial={false}>
         {error && (
           <motion.p
@@ -63,7 +63,7 @@ export function ChatComposer({ disabled, onSend, error, onClearError }: ChatComp
           </motion.p>
         )}
       </AnimatePresence>
-      <div className="flex items-end gap-2 rounded-[28px] bg-white p-1.5 pl-4 border border-line shadow-lift transition focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/20">
+      <div className="flex items-end gap-2 rounded-[28px] bg-raised p-1.5 pl-4 border border-line shadow-lift transition focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/20">
         <label htmlFor="chat-input" className="sr-only">
           Mensagem
         </label>
@@ -82,7 +82,7 @@ export function ChatComposer({ disabled, onSend, error, onClearError }: ChatComp
           enterKeyHint="send"
           placeholder={disabled ? "Chat encerrado" : "Como está o clima aí?"}
           aria-describedby={error ? undefined : "chat-counter"}
-          className="max-h-33 min-h-10 flex-1 resize-none border-0 bg-transparent py-2 text-base text-ink shadow-none ring-0 outline-none placeholder:text-muted/60 focus:outline-none focus:ring-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          className="max-h-33 min-h-10 flex-1 resize-none border-0 bg-transparent py-2 text-base text-ink shadow-none ring-0 outline-none placeholder:text-muted focus:outline-none focus:ring-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         />
         <motion.button
           type="submit"
@@ -90,7 +90,7 @@ export function ChatComposer({ disabled, onSend, error, onClearError }: ChatComp
           whileTap={canSend ? { scale: 0.88 } : undefined}
           aria-label={sending ? "Enviando mensagem" : "Enviar mensagem"}
           aria-busy={sending || undefined}
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-white shadow-soft transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-on-brand shadow-soft transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           <SendHorizontal size={18} strokeWidth={1.8} aria-hidden />
         </motion.button>

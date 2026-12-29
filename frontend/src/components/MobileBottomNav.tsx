@@ -24,7 +24,7 @@ function TabBody({ icon: Icon, label, active }: { icon: LucideIcon; label: strin
         <motion.span
           layoutId="bottom-nav-active"
           aria-hidden
-          className="absolute top-0 h-0.5 w-8 rounded-full bg-night"
+          className="absolute top-0 h-0.5 w-8 rounded-full bg-brand shadow-glow light:bg-night light:shadow-none"
           transition={{ type: "spring", stiffness: 500, damping: 36 }}
         />
       )}
@@ -62,7 +62,7 @@ export function MobileBottomNav() {
     <>
       <nav
         aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/90 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-nav/90 backdrop-blur-xl md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="mx-auto flex max-w-md items-stretch px-2">
@@ -100,7 +100,7 @@ export function MobileBottomNav() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSheet(false)}
-              className="absolute inset-0 bg-stone-950/40 backdrop-blur-[2px]"
+              className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
             />
             <motion.div
               role="dialog"
@@ -110,7 +110,7 @@ export function MobileBottomNav() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", stiffness: 420, damping: 38 }}
-              className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-line bg-white px-5 pt-3 shadow-lift"
+              className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-line bg-raised px-5 pt-3 shadow-lift"
               style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
             >
               <span aria-hidden className="mx-auto mb-4 block h-1 w-10 rounded-full bg-line" />
@@ -138,7 +138,7 @@ export function MobileBottomNav() {
                   setSheet(false);
                   logout();
                 }}
-                className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-white text-sm font-bold text-danger transition-colors hover:bg-danger-bg"
+                className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-card text-sm font-bold text-danger transition-colors hover:bg-danger-bg"
               >
                 <LogOut size={18} strokeWidth={1.8} aria-hidden />
                 Sair

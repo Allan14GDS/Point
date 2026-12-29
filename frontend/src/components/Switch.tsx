@@ -21,7 +21,7 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-        checked ? "bg-brand" : "bg-[#E4D9CC]"
+        checked ? "bg-brand" : "bg-switch"
       }`}
     >
       <motion.span
