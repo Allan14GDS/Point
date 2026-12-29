@@ -215,3 +215,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .point-wave { animation: none; opacity: 0; }
 }
+
+/* Testes não geram classes: o Tailwind varre os arquivos em busca de nomes de utilitários. */
+@source not "../**/*.test.{ts,tsx}";
+@source not "../test";

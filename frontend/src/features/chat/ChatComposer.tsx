@@ -5,6 +5,8 @@ import { MAX_MESSAGE_LENGTH } from "./types";
 
 interface ChatComposerProps {
   disabled: boolean;
+  /** Chat encerrado: o campo só aparece (para leitura) se houver rascunho não enviado. */
+  closed: boolean;
   /** Retorna true quando a mensagem foi aceita (o rascunho é limpo). */
   onSend: (content: string) => Promise<boolean>;
   error: string | null;
@@ -13,7 +15,7 @@ interface ChatComposerProps {
 
 const COUNTER_FROM = MAX_MESSAGE_LENGTH - 200;
 
-export function ChatComposer({ disabled, onSend, error, onClearError }: ChatComposerProps) {
+export function ChatComposer({ disabled, closed, onSend, error, onClearError }: ChatComposerProps) {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -26,7 +28,7 @@ export function ChatComposer({ disabled, onSend, error, onClearError }: ChatComp
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
-  }, [draft]);
+  }, [draft, closed]);
 
   async function submit(e?: FormEvent) {
     e?.preventDefault();
@@ -47,6 +49,9 @@ export function ChatComposer({ disabled, onSend, error, onClearError }: ChatComp
       void submit();
     }
   }
+
+  // Continua montado sem aparecer: o rascunho volta se o chat reabrir.
+  if (closed && !draft) return null;
 
   return (
     <form onSubmit={submit} className="border-t border-line bg-card/85 px-4 pt-3 pb-4 backdrop-blur-xl">
@@ -77,7 +82,9 @@ export function ChatComposer({ disabled, onSend, error, onClearError }: ChatComp
             if (error) onClearError();
           }}
           onKeyDown={onKeyDown}
-          disabled={disabled}
+          disabled={disabled && !closed}
+          // Travado no envio (o sucesso limpa o campo) e com o chat encerrado; readOnly mantém o foco e permite copiar.
+          readOnly={sending || closed}
           maxLength={MAX_MESSAGE_LENGTH}
           enterKeyHint="send"
           placeholder={disabled ? "Chat encerrado" : "Como está o clima aí?"}

@@ -118,6 +118,7 @@ export function ChatPage() {
 
   const est = room.establishment;
   const status = est?.status;
+  const closed = room.load === "ready" && status !== undefined && !canWrite;
 
   return (
     <div className="mx-auto flex h-dvh max-w-2xl flex-col border-x border-line bg-canvas light:bg-[#FAF5EF]">
@@ -192,21 +193,17 @@ export function ChatPage() {
         )}
       </div>
 
-      {room.load === "ready" && status && !canWrite ? (
-        <ClosedCard
-          nextOpensAt={status.nextOpensAt}
-          timeZone={est?.timezone}
-          notice={isAuthenticated ? null : sendError}
-        />
-      ) : isAuthenticated ? (
+      {closed && status && <ClosedCard nextOpensAt={status.nextOpensAt} timeZone={est?.timezone} notice={sendError} />}
+      {isAuthenticated ? (
         <ChatComposer
           disabled={room.load !== "ready" || !canWrite}
+          closed={closed}
           onSend={handleSend}
-          error={sendError}
+          error={closed ? null : sendError}
           onClearError={() => setSendError(null)}
         />
       ) : (
-        <SignInPrompt from={location.pathname} notice={sendError} />
+        !closed && <SignInPrompt from={location.pathname} notice={sendError} />
       )}
     </div>
   );
