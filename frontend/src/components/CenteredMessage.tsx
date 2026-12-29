@@ -36,7 +36,7 @@ export function CenteredMessage({
         {children}
         <Link
           to="/"
-          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-peach"
+          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-raised px-5 text-sm font-semibold text-ink transition-colors hover:bg-peach"
         >
           Voltar para o início
         </Link>

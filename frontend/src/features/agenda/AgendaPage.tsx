@@ -68,7 +68,7 @@ export function AgendaPage() {
               <button
                 type="button"
                 onClick={agenda.retry}
-                className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-white hover:bg-brand-hover"
+                className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-on-brand hover:bg-brand-hover"
               >
                 Tentar de novo
               </button>

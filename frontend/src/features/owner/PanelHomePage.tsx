@@ -59,7 +59,7 @@ export function PanelHomePage() {
             <button
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
-              className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-white hover:bg-brand-hover"
+              className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-on-brand hover:bg-brand-hover"
             >
               Tentar de novo
             </button>
@@ -85,8 +85,8 @@ export function PanelHomePage() {
 }
 
 const SUBSCRIPTION_BADGE: Record<SubscriptionStatus, { label: string; tone: string; warn: boolean }> = {
-  ACTIVE: { label: "Ativo", tone: "bg-emerald-50 text-ok", warn: false },
-  TRIAL: { label: "Trial", tone: "bg-amber-50 text-amber-700", warn: false },
+  ACTIVE: { label: "Ativo", tone: "bg-ok-bg text-ok", warn: false },
+  TRIAL: { label: "Trial", tone: "bg-warn-bg text-warn", warn: false },
   PAST_DUE: { label: "Pendência", tone: "bg-danger-bg text-danger", warn: true },
   CANCELED: { label: "Inativo", tone: "bg-danger-bg text-danger", warn: true },
 };
@@ -146,7 +146,7 @@ function OwnerCard({ p, index }: { p: OwnerSummary; index: number }) {
         </dl>
         <Link
           to={`/painel/estabelecimentos/${p.id}`}
-          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-white shadow-soft transition-colors hover:bg-brand-hover"
+          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-on-brand shadow-soft transition-colors hover:bg-brand-hover"
         >
           Gerenciar<span className="sr-only"> {p.name}</span>
           <ArrowRight size={16} strokeWidth={1.8} aria-hidden />

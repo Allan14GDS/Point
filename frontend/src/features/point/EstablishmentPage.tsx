@@ -39,11 +39,11 @@ function OverrideBanner({ override }: { override: TonightOverride }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       role="note"
-      className="flex items-start gap-3 rounded-2xl border border-amber-300/60 bg-gradient-to-br from-amber-50 to-hot-bg px-4 py-3.5"
+      className="flex items-start gap-3 rounded-2xl border border-warn-line bg-gradient-to-br from-warn-bg to-hot-bg px-4 py-3.5"
     >
-      <Sparkles size={20} strokeWidth={1.8} aria-hidden className="mt-0.5 shrink-0 text-amber-600" />
+      <Sparkles size={20} strokeWidth={1.8} aria-hidden className="mt-0.5 shrink-0 text-warn" />
       <div>
-        <p className="text-xs font-bold tracking-wide text-amber-700 uppercase">Horário especial da noite</p>
+        <p className="text-xs font-bold tracking-wide text-warn uppercase">Horário especial da noite</p>
         {override.reason && <p className="mt-0.5 text-lg font-extrabold tracking-tight text-ink">{override.reason}</p>}
         <p className="text-sm font-medium text-hot tabular-nums">{text}</p>
       </div>
@@ -52,7 +52,7 @@ function OverrideBanner({ override }: { override: TonightOverride }) {
 }
 
 const secondary =
-  "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-semibold whitespace-nowrap text-ink shadow-soft transition-all hover:shadow-lift active:scale-[0.98]";
+  "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-raised px-5 text-sm font-semibold whitespace-nowrap text-ink shadow-soft transition-all hover:shadow-lift active:scale-[0.98]";
 
 function PageSkeleton() {
   return (
@@ -103,7 +103,7 @@ export function EstablishmentPage() {
         <button
           type="button"
           onClick={retry}
-          className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-white hover:bg-brand-hover"
+          className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-on-brand hover:bg-brand-hover"
         >
           Tentar de novo
         </button>
@@ -144,7 +144,7 @@ export function EstablishmentPage() {
               <MapPin size={16} strokeWidth={1.8} aria-hidden className="mt-0.5 shrink-0" />
               <span>
                 {place.address}
-                <span className="text-muted/80"> · {placeArea(place)}</span>
+                <span className="text-muted"> · {placeArea(place)}</span>
               </span>
             </li>
             {instagram && (
@@ -165,7 +165,7 @@ export function EstablishmentPage() {
           {place.ambienceTags.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Ambiente">
               {place.ambienceTags.map((tag) => (
-                <li key={tag} className="rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-medium text-muted">
+                <li key={tag} className="rounded-full border border-line bg-raised px-2.5 py-0.5 text-xs font-medium text-muted">
                   {ambienceLabel(tag)}
                 </li>
               ))}
@@ -179,7 +179,7 @@ export function EstablishmentPage() {
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <Link
             to={`/estabelecimentos/${place.id}/chat`}
-            className="flex min-h-14 flex-[2] items-center justify-between gap-3 rounded-full bg-brand px-6 text-white shadow-soft transition-all hover:bg-brand-hover hover:shadow-lift active:scale-[0.99]"
+            className="flex min-h-14 flex-[2] items-center justify-between gap-3 rounded-full bg-brand px-6 text-on-brand shadow-soft transition-all hover:bg-brand-hover hover:shadow-lift active:scale-[0.99]"
           >
             <span className="flex items-center gap-3">
               <MessageCircle size={22} strokeWidth={1.8} aria-hidden />

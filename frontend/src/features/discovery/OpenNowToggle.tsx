@@ -12,7 +12,7 @@ export function OpenNowToggle({ checked, onChange }: { checked: boolean; onChang
       className="inline-flex min-h-11 items-center gap-2 rounded-full pl-2 text-sm font-semibold text-ink transition active:scale-[0.97] md:min-h-10"
     >
       Abertos agora
-      <span aria-hidden className={`relative h-6 w-10 rounded-full transition-colors duration-300 ${checked ? "bg-night" : "bg-black/15"}`}>
+      <span aria-hidden className={`relative h-6 w-10 rounded-full transition-colors duration-300 ${checked ? "bg-brand light:bg-night" : "bg-switch"}`}>
         <motion.span
           className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-[0_1px_3px_rgba(28,25,23,0.25)]"
           animate={{ x: checked ? 16 : 0 }}

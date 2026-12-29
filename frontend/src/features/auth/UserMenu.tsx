@@ -11,7 +11,7 @@ export function UserMenu() {
     return (
       <Link
         to="/entrar"
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-night px-4 text-sm font-bold text-white transition hover:bg-night-hover active:scale-[0.97]"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/20 bg-glass/90 px-4 text-sm font-bold text-ink shadow-glass backdrop-blur-md transition hover:border-brand/60 hover:shadow-glow light:border-transparent light:bg-night light:text-white light:hover:bg-night-hover light:hover:shadow-none active:scale-[0.97]"
       >
         <LogIn size={16} strokeWidth={1.8} aria-hidden />
         Entrar

@@ -36,7 +36,7 @@ export function CategoryStrip({
             onClick={() => onChange(active ? null : c)}
             whileTap={{ scale: 0.94 }}
             className={`group/cat relative flex min-w-[72px] shrink-0 flex-col items-center gap-1 px-3 pt-1.5 pb-2 text-xs font-semibold whitespace-nowrap transition duration-300 active:scale-[0.97] max-md:w-1/4 max-md:min-w-0 max-md:gap-0.5 max-md:px-0 max-md:pt-1 max-md:pb-1.5 max-md:text-[11px] max-md:leading-4 ${
-              active ? "text-night" : "text-neutral-800 hover:text-night"
+              active ? "text-night" : "text-muted hover:text-night light:text-neutral-800"
             }`}
           >
             <Icon size={20} strokeWidth={active ? 2 : 1.6} aria-hidden className="max-md:size-[18px]" />
@@ -45,7 +45,7 @@ export function CategoryStrip({
               <motion.span
                 layoutId="category-underline"
                 aria-hidden
-                className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-night"
+                className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-brand shadow-[0_0_10px_rgba(255,106,0,0.7)] light:bg-night light:shadow-none"
                 transition={{ type: "spring", stiffness: 500, damping: 36 }}
               />
             )}

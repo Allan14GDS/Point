@@ -68,12 +68,12 @@ export function EstablishmentCard({
           slug={place.slug}
           showLabel={false}
           vignette={false}
-          className="aspect-[4/3] rounded-2xl max-sm:aspect-[16/10]"
+          className="aspect-[4/3] rounded-2xl transition-shadow duration-300 group-hover:shadow-[0_0_28px_rgba(255,106,0,0.18)] light:group-hover:shadow-none max-sm:aspect-[16/10]"
         >
-          <span aria-hidden className="absolute inset-0 rounded-2xl ring-1 ring-black/[0.06] ring-inset" />
+          <span aria-hidden className="absolute inset-0 rounded-2xl ring-1 ring-white/[0.08] ring-inset transition group-hover:ring-white/20 light:ring-black/[0.06] light:group-hover:ring-black/[0.06]" />
           <CoverStatusPill compact status={place.status} timeZone={place.timezone} className="absolute top-3 left-3" />
           {trending && open && (
-            <span className="absolute top-3 right-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+            <span className="absolute top-3 right-3 inline-flex items-center gap-2 rounded-full border border-brand/40 bg-black/60 px-2.5 py-1 text-xs font-semibold text-white shadow-glow light:border-white/15 light:bg-black/45 light:shadow-none backdrop-blur-md">
               <LiveDot />
               Bombando
             </span>
@@ -130,7 +130,7 @@ function FeaturedEventLine({ event, timeZone }: { event: NonNullable<Establishme
         <Icon size={15} strokeWidth={1.8} aria-hidden className="shrink-0 text-muted" />
       )}
       <span className="sr-only">{EVENT_TYPE_LABEL[event.type]}: </span>
-      <span className={`shrink-0 font-semibold tabular-nums ${ongoing ? "text-hot" : ""}`}>
+      <span className={`shrink-0 font-semibold tabular-nums ${ongoing ? "text-brand light:text-hot" : ""}`}>
         {ongoing ? "Rolando agora" : `Hoje ${formatTime(event.startsAt, timeZone)}`}
       </span>
       <span aria-hidden>·</span>

@@ -1,35 +1,105 @@
 @import "tailwindcss";
 
+/* light:* para o que os tokens não resolvem sozinhos (o escuro é o padrão). */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
 @theme {
-  /* Paleta Point: clara, acolhedora, bege quente + laranja vibrante. */
-  --color-canvas: #fcfaf8; /* fundo da aplicação */
-  --color-card: #ffffff; /* cards e modais */
-  --color-line: rgb(0 0 0 / 0.06); /* bordas hairline */
-  --color-hair: rgb(0 0 0 / 0.05); /* divisórias internas */
-  --color-track: #f3f1ef; /* trilho do segmented control */
-  --color-peach: #fff1e6; /* chips inativos, sidebar B2B, destaques */
-  --color-peach-strong: #ffe3cf; /* hover sobre pêssego */
-  --color-sand: #efecea; /* skeletons */
-  --color-brand: #f96316; /* laranja Point */
+  /* Paleta Point: dark urbano de alto contraste, a partir da logo (obsidiana + laranja-fogo). */
+  --color-canvas: #0a0b0f; /* fundo da aplicação */
+  --color-card: #13161f; /* cards, inputs e modais */
+  --color-raised: #191d28; /* popovers e elementos elevados */
+  --color-line: rgb(255 255 255 / 0.08); /* bordas hairline */
+  --color-hair: rgb(255 255 255 / 0.06); /* divisórias internas */
+  --color-track: #1f2431; /* trilhos, hover e chips inativos */
+  --color-peach: #261a16; /* destaques quentes (ícones, botões secundários) */
+  --color-peach-strong: #35221a; /* hover sobre o destaque quente */
+  --color-brand: #ff6a00; /* laranja Point */
+  --color-brand-hover: #ff8124;
+  --color-on-brand: #0a0b0f; /* texto sobre laranja: branco ficaria abaixo de 4.5:1 */
+  --color-ink: #f7f8fa; /* texto principal */
+  --color-night: #ffffff; /* ações primárias neutras (texto sobre elas: canvas) */
+  --color-night-hover: #dfe2e8;
+  --color-muted: #9ba3b4; /* texto secundário */
+  --color-ok-bg: #10271f; /* aberto / tranquilo */
+  --color-ok: #6ee7b7;
+  --color-hot-bg: #2c190f; /* movimento alto / destaque */
+  --color-hot: #ff9a4d;
+  --color-danger-bg: #2d1618;
+  --color-danger: #fca5a5;
+  /* Superfícies de vidro (busca, pílulas, botões do header). */
+  --color-glass: #141720;
+  --color-glass-line: rgb(255 255 255 / 0.1);
+  --color-glass-line-hover: rgb(255 255 255 / 0.22);
+  --color-pill: rgb(255 255 255 / 0.12); /* indicador do segmented */
+  --color-pill-glass: rgb(255 255 255 / 0.12);
+  --color-nav: #0d0f15;
+  --color-switch: rgb(255 255 255 / 0.15); /* trilho desligado */
+  --color-warn: #fcd34d;
+  --color-warn-bg: rgb(251 191 36 / 0.1);
+  --color-warn-line: rgb(252 211 77 / 0.25);
+  /* Sombras via variável: o Tailwind copia o valor para o utilitário, então só assim o tema consegue trocá-las. */
+  --shadow-soft: var(--elev-soft);
+  --shadow-lift: var(--elev-lift);
+  --shadow-search: var(--elev-search);
+  --shadow-glass: var(--elev-glass);
+  --shadow-glow: 0 0 20px rgba(255, 106, 0, 0.28);
+  --ease-point: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* color-scheme: controles nativos (select, date, time, scrollbar) acompanham o tema. */
+:root {
+  color-scheme: dark;
+  --elev-soft: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --elev-lift: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --elev-search: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 36px rgba(0, 0, 0, 0.5);
+  --elev-glass: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 16px rgba(0, 0, 0, 0.3);
+  --selection: rgb(255 106 0 / 0.35);
+  --skeleton-base: #151822;
+  --skeleton-shine: #1f2433;
+}
+
+/* Tema claro: a paleta quente aprovada (bege + laranja). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #fcfaf8;
+  --color-card: #ffffff;
+  --color-raised: #ffffff;
+  --color-line: rgb(0 0 0 / 0.06);
+  --color-hair: rgb(0 0 0 / 0.05);
+  --color-track: #f3f1ef;
+  --color-peach: #fff1e6;
+  --color-peach-strong: #ffe3cf;
+  --color-brand: #f96316;
   --color-brand-hover: #e0520b;
-  --color-ink: #1c1e21; /* texto principal */
-  --color-night: #18181b; /* ações primárias neutras: o laranja fica para marca, busca e tempo real */
+  --color-on-brand: #ffffff;
+  --color-ink: #18181b;
+  --color-night: #18181b;
   --color-night-hover: #3f3f46;
-  --color-muted: #66605a; /* texto secundário */
-  --color-ok-bg: #e2f5ea; /* aberto / tranquilo */
+  --color-muted: #66605a;
+  --color-ok-bg: #e2f5ea;
   --color-ok: #166534;
-  --color-hot-bg: #fff0e1; /* movimento alto / destaque */
+  --color-hot-bg: #fff0e1;
   --color-hot: #c2410c;
   --color-danger-bg: #fdeceb;
   --color-danger: #b42318;
-  --shadow-soft: 0 2px 12px rgba(28, 25, 23, 0.04);
-  --shadow-lift: 0 12px 32px rgba(28, 25, 23, 0.09);
-  /* Escala de sombras quentes (tom marrom, nunca cinza frio). */
-  --shadow-card: 0 1px 2px rgba(74, 40, 12, 0.04), 0 8px 24px -6px rgba(74, 40, 12, 0.08);
-  --shadow-card-hover: 0 2px 4px rgba(74, 40, 12, 0.05), 0 22px 44px -10px rgba(249, 99, 22, 0.2), 0 12px 24px -12px rgba(74, 40, 12, 0.16);
-  --shadow-search: 0 6px 24px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
-  --ease-point: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-glass: #ffffff;
+  --color-glass-line: rgb(0 0 0 / 0.06);
+  --color-glass-line-hover: rgb(0 0 0 / 0.14);
+  --color-pill: #ffffff;
+  --color-pill-glass: rgb(0 0 0 / 0.08);
+  --color-nav: #ffffff;
+  --color-switch: rgb(0 0 0 / 0.15);
+  --color-warn: #b45309;
+  --color-warn-bg: #fffbeb;
+  --color-warn-line: rgb(252 211 77 / 0.6);
+  --elev-soft: 0 2px 12px rgba(28, 25, 23, 0.04);
+  --elev-lift: 0 12px 32px rgba(28, 25, 23, 0.09);
+  --elev-search: 0 6px 24px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+  --elev-glass: 0 0 #0000;
+  --selection: #ffe3cf;
+  --skeleton-base: #efecea;
+  --skeleton-shine: #f9f7f5;
 }
 
 html,
@@ -73,7 +143,7 @@ body {
 }
 
 ::selection {
-  background: var(--color-peach-strong);
+  background: var(--selection);
 }
 
 /* Skeleton com shimmer diagonal; parado com prefers-reduced-motion. */
@@ -82,7 +152,7 @@ body {
   to { background-position: 0 0; }
 }
 .skeleton {
-  background: linear-gradient(110deg, var(--color-sand) 40%, #f9f7f5 50%, var(--color-sand) 60%) 100% 0 / 300% 100%;
+  background: linear-gradient(110deg, var(--skeleton-base) 40%, var(--skeleton-shine) 50%, var(--skeleton-base) 60%) 100% 0 / 300% 100%;
   animation: point-shimmer 1.6s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -130,4 +200,18 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .radar::after { animation: none; opacity: 0; }
+}
+
+/* Hotspots do mapa: anel que se expande bem devagar, como o anel da logo. */
+@keyframes point-hotspot {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  70%, 100% { transform: scale(2.4); opacity: 0; }
+}
+.hotspot-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: point-hotspot 4.8s var(--ease-point) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hotspot-ring { animation: none; opacity: 0; }
 }

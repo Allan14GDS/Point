@@ -107,7 +107,7 @@ export function ChatPage() {
         <button
           type="button"
           onClick={room.retry}
-          className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-white hover:bg-brand-hover"
+          className="mt-4 min-h-11 rounded-full bg-brand px-5 text-sm font-bold text-on-brand hover:bg-brand-hover"
         >
           Tentar de novo
         </button>
@@ -119,8 +119,8 @@ export function ChatPage() {
   const status = est?.status;
 
   return (
-    <div className="mx-auto flex h-dvh max-w-2xl flex-col border-x border-line bg-[#FAF5EF]">
-      <header className="flex items-center gap-3 border-b border-line bg-white/85 px-4 py-3 backdrop-blur-xl">
+    <div className="mx-auto flex h-dvh max-w-2xl flex-col border-x border-line bg-canvas light:bg-[#FAF5EF]">
+      <header className="flex items-center gap-3 border-b border-line bg-card/85 px-4 py-3 backdrop-blur-xl">
         <Link
           to={`/estabelecimentos/${establishmentId}`}
           aria-label="Voltar para a página do point"
@@ -213,13 +213,13 @@ export function ChatPage() {
 /** Chat encerrado (CHAT_CLOSED): o histórico segue legível; o card informa a próxima abertura no fuso do local. */
 function ClosedCard({ nextOpensAt, timeZone, notice }: { nextOpensAt: string | null; timeZone?: string; notice: string | null }) {
   return (
-    <div role="status" className="border-t border-line bg-white/85 px-4 pt-3 pb-4 backdrop-blur-xl">
+    <div role="status" className="border-t border-line bg-card/85 px-4 pt-3 pb-4 backdrop-blur-xl">
       {notice && (
         <p role="alert" className="mb-2 text-sm text-danger">
           {notice}
         </p>
       )}
-      <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft">
+      <div className="flex items-start gap-3 rounded-2xl border border-line bg-card p-4 shadow-soft">
         <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-peach text-hot">
           <Moon size={20} strokeWidth={1.8} />
         </span>
@@ -255,7 +255,7 @@ function EmptyChat({ open }: { open: boolean }) {
 /** Visitante: lê o chat, mas só envia depois de entrar. O login devolve para esta mesma página. */
 function SignInPrompt({ from, notice }: { from: string; notice: string | null }) {
   return (
-    <div className="border-t border-line bg-white/85 px-4 pt-3 pb-4 backdrop-blur-xl">
+    <div className="border-t border-line bg-card/85 px-4 pt-3 pb-4 backdrop-blur-xl">
       {notice && (
         <p role="alert" className="mb-2 text-sm text-danger">
           {notice}
@@ -265,7 +265,7 @@ function SignInPrompt({ from, notice }: { from: string; notice: string | null })
       <Link
         to="/entrar"
         state={{ from }}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-white shadow-soft transition-colors hover:bg-brand-hover"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-on-brand shadow-soft transition-colors hover:bg-brand-hover"
       >
         <LogIn size={18} strokeWidth={1.8} aria-hidden />
         Entrar para participar

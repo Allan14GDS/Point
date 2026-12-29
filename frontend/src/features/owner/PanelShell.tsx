@@ -34,19 +34,19 @@ function ActiveBg({ id, className }: { id: string; className: string }) {
 }
 
 /**
- * Casca do Painel B2B: no desktop, sidebar fixa em pêssego com a marca e a navegação;
- * no mobile, barra superior + abas horizontais. A área principal é branca e espaçada.
+ * Casca do Painel B2B: no desktop, sidebar fixa em superfície escura com a marca e a navegação;
+ * no mobile, barra superior + abas horizontais. A área principal usa o canvas e é espaçada.
  */
 export function PanelShell({ children, tabs, activeTab, onTab }: Props) {
   const listOn = !tabs;
   return (
     <div className="min-h-dvh md:flex">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-peach p-5 md:sticky md:top-0 md:flex md:h-dvh">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-card p-5 md:sticky md:top-0 md:flex md:h-dvh">
         <Link to="/painel" aria-label="Point — Meu Painel" className="mb-8 rounded-lg px-1">
           <PointLogo />
         </Link>
         <nav aria-label="Painel" className="flex flex-1 flex-col gap-1">
-          <Link to="/painel" aria-current={listOn ? "page" : undefined} className={`${item} ${listOn ? "text-white" : "text-ink hover:bg-peach-strong"}`}>
+          <Link to="/painel" aria-current={listOn ? "page" : undefined} className={`${item} ${listOn ? "text-on-brand" : "text-ink hover:bg-peach-strong"}`}>
             {listOn && <ActiveBg id="panel-side-active" className="" />}
             <Store size={18} strokeWidth={1.8} aria-hidden className="relative" />
             <span className="relative">Meus locais</span>
@@ -64,7 +64,7 @@ export function PanelShell({ children, tabs, activeTab, onTab }: Props) {
                     aria-selected={on}
                     aria-controls={`panel-${t.id}`}
                     onClick={() => onTab?.(t.id)}
-                    className={`${item} ${on ? "text-white" : "text-ink hover:bg-peach-strong"}`}
+                    className={`${item} ${on ? "text-on-brand" : "text-ink hover:bg-peach-strong"}`}
                   >
                     {on && <ActiveBg id="panel-side-active" className="" />}
                     <t.icon size={18} strokeWidth={1.8} aria-hidden className="relative" />
@@ -84,8 +84,8 @@ export function PanelShell({ children, tabs, activeTab, onTab }: Props) {
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1 bg-card">
-        <div className="sticky top-0 z-20 border-b border-line bg-peach/90 backdrop-blur-xl md:hidden">
+      <div className="min-w-0 flex-1 bg-canvas">
+        <div className="sticky top-0 z-20 border-b border-line bg-card/90 backdrop-blur-xl md:hidden">
           <div className="flex h-14 items-center justify-between px-4">
             <Link to="/painel" aria-label="Point — Meu Painel" className="rounded-lg">
               <PointLogo size="sm" />
@@ -96,7 +96,7 @@ export function PanelShell({ children, tabs, activeTab, onTab }: Props) {
             <Link
               to="/painel"
               aria-current={listOn ? "page" : undefined}
-              className={`${item} min-h-10 shrink-0 ${listOn ? "text-white" : "bg-card text-ink"}`}
+              className={`${item} min-h-10 shrink-0 ${listOn ? "text-on-brand" : "bg-track text-ink"}`}
             >
               {listOn && <ActiveBg id="panel-top-active" className="" />}
               <span className="relative">Meus locais</span>
@@ -114,7 +114,7 @@ export function PanelShell({ children, tabs, activeTab, onTab }: Props) {
                       aria-selected={on}
                       aria-controls={`panel-${t.id}`}
                       onClick={() => onTab?.(t.id)}
-                      className={`${item} min-h-10 shrink-0 whitespace-nowrap ${on ? "text-white" : "bg-card text-ink"}`}
+                      className={`${item} min-h-10 shrink-0 whitespace-nowrap ${on ? "text-on-brand" : "bg-track text-ink"}`}
                     >
                       {on && <ActiveBg id="panel-top-active" className="" />}
                       <span className="relative">{t.label}</span>

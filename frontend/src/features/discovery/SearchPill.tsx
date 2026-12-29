@@ -48,7 +48,7 @@ export function SearchPill({
 
   return (
     <div className="relative">
-      <div className="flex h-14 items-center rounded-full border border-line bg-white/90 pr-2 pl-1.5 shadow-search backdrop-blur-md transition-shadow focus-within:shadow-lift max-sm:h-[52px] sm:h-16">
+      <div className="flex h-14 items-center rounded-full border border-glass-line bg-glass/90 pr-2 pl-1.5 shadow-search backdrop-blur-md transition hover:border-glass-line-hover focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-brand/15 light:hover:border-glass-line light:focus-within:border-line light:focus-within:shadow-lift light:focus-within:ring-0 max-sm:h-[52px] sm:h-16">
         <button
           ref={cityButtonRef}
           type="button"
@@ -65,7 +65,7 @@ export function SearchPill({
             {city.state && <span className="max-sm:sr-only">, {city.state}</span>}
           </span>
         </button>
-        <span aria-hidden className="mx-1 h-7 w-px shrink-0 bg-line sm:mx-2" />
+        <span aria-hidden className="mx-1 h-7 w-px shrink-0 bg-glass-line sm:mx-2" />
 
         <form
           role="search"
@@ -107,7 +107,7 @@ export function SearchPill({
           <button
             type="submit"
             aria-label="Buscar"
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-white transition hover:bg-brand-hover active:scale-[0.97]"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FF4D00] to-[#FF9500] text-on-brand transition hover:shadow-glow hover:brightness-110 light:bg-none light:bg-brand light:hover:bg-brand-hover light:hover:shadow-none light:hover:brightness-100 active:scale-[0.97]"
           >
             <Search size={18} strokeWidth={2.2} aria-hidden />
           </button>
