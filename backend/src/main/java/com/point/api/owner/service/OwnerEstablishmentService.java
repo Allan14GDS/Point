@@ -1,5 +1,6 @@
 package com.point.api.owner.service;
 
+import com.point.api.common.web.Pages;
 import com.point.api.checkin.service.CheckinStats;
 import com.point.api.checkin.service.CheckinStatsService;
 import com.point.api.common.error.ApiException;
@@ -51,6 +52,9 @@ public class OwnerEstablishmentService {
     public static final Set<String> AMBIENCE_TAGS = Set.of(
             "agitado", "musica_ao_vivo", "eletronica_dj", "intimista", "tranquilo", "familiar");
 
+    private static final Set<String> REGIONS = Set.of("Africa", "America", "Antarctica", "Asia", "Atlantic",
+            "Australia", "Europe", "Indian", "Pacific");
+
     private static final Pattern INSTAGRAM = Pattern.compile("^[A-Za-z0-9._]{1,30}$");
 
     private final OwnerAccess access;
@@ -77,7 +81,7 @@ public class OwnerEstablishmentService {
     /** Locais do dono (qualquer assinatura) com status ao vivo, check-ins da noite e eventos vigentes — tudo em lote. */
     @Transactional(readOnly = true)
     public PageResponse<OwnerEstablishmentSummary> list(UUID ownerId, Integer page, Integer size) {
-        int p = page == null ? 0 : Math.max(page, 0);
+        int p = Pages.index(page);
         int s = size == null ? DEFAULT_PAGE_SIZE : Math.clamp(size, 1, MAX_PAGE_SIZE);
         Instant now = clock.instant();
 
@@ -174,11 +178,11 @@ public class OwnerEstablishmentService {
         }
     }
 
-    /** Só IANA por região (America/Recife); rejeita offsets ("+03:00"), abreviações e lixo. */
+    /** Só IANA de região/cidade (America/Recife): rejeita offsets ("+03:00", "Etc/GMT+3"), apelidos legados e lixo. */
     private static String parseTimezone(String raw) {
         String tz = raw.strip();
         try {
-            if (ZoneId.getAvailableZoneIds().contains(tz) && tz.contains("/")) {
+            if (ZoneId.getAvailableZoneIds().contains(tz) && REGIONS.contains(tz.split("/")[0])) {
                 return ZoneId.of(tz).getId();
             }
         } catch (DateTimeException ignored) {

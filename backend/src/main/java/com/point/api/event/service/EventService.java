@@ -1,5 +1,6 @@
 package com.point.api.event.service;
 
+import com.point.api.common.web.Pages;
 import com.point.api.common.error.ApiException;
 import com.point.api.common.web.PageResponse;
 import com.point.api.establishment.domain.Establishment;
@@ -66,7 +67,7 @@ public class EventService {
     @Transactional(readOnly = true)
     public PageResponse<EventResponse> list(UUID establishmentId, UUID userId, Integer page, Integer size) {
         Establishment establishment = findServiceable(establishmentId);
-        int p = page == null ? 0 : Math.max(page, 0);
+        int p = Pages.index(page);
         int s = size == null ? DEFAULT_PAGE_SIZE : Math.clamp(size, 1, MAX_PAGE_SIZE);
         Instant now = clock.instant();
 

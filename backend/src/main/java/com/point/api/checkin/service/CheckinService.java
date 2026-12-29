@@ -1,5 +1,6 @@
 package com.point.api.checkin.service;
 
+import com.point.api.common.web.Pages;
 import com.point.api.checkin.domain.Checkin;
 import com.point.api.checkin.domain.VibeTags;
 import com.point.api.checkin.repository.CheckinRepository;
@@ -100,7 +101,12 @@ public class CheckinService {
             saved = checkinRepository.saveAndFlush(new Checkin(userId, establishmentId, night, anonymous, tags, caption, now));
         } catch (DataIntegrityViolationException ex) {
             // Duas requisições simultâneas passaram pela checagem acima: vale a constraint do banco.
-            throw alreadyCheckedIn();
+            // Qualquer outra violação segue como está (409 INTEGRITY_VIOLATION).
+            String cause = ex.getMostSpecificCause().getMessage();
+            if (cause != null && cause.contains("uq_checkins_user_place_night")) {
+                throw alreadyCheckedIn();
+            }
+            throw ex;
         }
         int count = (int) checkinRepository.countByEstablishmentIdAndOperationalDate(establishmentId, night);
         return new CheckinResponse(saved.getId(), night, saved.isAnonymous(), saved.getVibeTags(), saved.getCaption(),
@@ -132,7 +138,7 @@ public class CheckinService {
         if (!establishment.getSubscriptionStatus().isServiceable()) {
             throw ApiException.subscriptionInactive();
         }
-        int p = page == null ? 0 : Math.max(page, 0);
+        int p = Pages.index(page);
         int s = size == null ? DEFAULT_FEED_SIZE : Math.clamp(size, 1, MAX_FEED_SIZE);
         var night = operatingHoursService.statusAt(establishment, clock.instant()).operationalDate();
         ZoneId zone = establishment.getZoneId();
