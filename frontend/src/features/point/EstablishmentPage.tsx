@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { motion } from "framer-motion";
 import { ArrowLeft, AtSign, ExternalLink, MapPin, MessageCircle, Navigation, Sparkles, UtensilsCrossed } from "lucide-react";
 import { Ban, SearchX, WifiOff } from "lucide-react";
@@ -127,7 +128,11 @@ export function EstablishmentPage() {
         >
           <ArrowLeft size={20} strokeWidth={1.8} aria-hidden />
         </Link>
-        <CoverStatusPill status={place.status} timeZone={place.timezone} className="absolute top-4 right-4" />
+        {/* No desktop o alternador está no AppHeader; no celular ele fica sobre a capa e o status desce. */}
+        <div className="absolute top-4 right-4 md:hidden">
+          <ThemeToggle variant="overlay" />
+        </div>
+        <CoverStatusPill status={place.status} timeZone={place.timezone} className="absolute right-4 bottom-4 md:top-4 md:bottom-auto" />
       </PlaceCover>
 
       <div className="space-y-6 px-4 pt-6 sm:px-0">

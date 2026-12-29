@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { motion } from "framer-motion";
 import { ArrowLeft, Store, type LucideIcon } from "lucide-react";
 import { PointLogo } from "@/components/PointLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/features/auth/UserMenu";
 
 export interface PanelTab {
@@ -80,7 +81,10 @@ export function PanelShell({ children, tabs, activeTab, onTab }: Props) {
             <ArrowLeft size={16} strokeWidth={1.8} aria-hidden />
             Voltar ao Point
           </Link>
-          <UserMenu />
+          <div className="flex items-center justify-between gap-2">
+            <UserMenu />
+            <ThemeToggle />
+          </div>
         </div>
       </aside>
 
@@ -90,7 +94,10 @@ export function PanelShell({ children, tabs, activeTab, onTab }: Props) {
             <Link to="/painel" aria-label="Point — Meu Painel" className="rounded-lg">
               <PointLogo size="sm" />
             </Link>
-            <UserMenu />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <UserMenu />
+            </div>
           </div>
           <nav aria-label="Painel" className="chip-row flex gap-2 overflow-x-auto px-4 pb-3">
             <Link

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Link, useLocation, useParams } from "react-router";
 import { useReducedMotion } from "framer-motion";
 import { ArrowLeft, LogIn, MessageCircle, Moon } from "lucide-react";
@@ -143,6 +144,7 @@ export function ChatPage() {
             </div>
           )}
         </div>
+        <ThemeToggle />
       </header>
 
       <div

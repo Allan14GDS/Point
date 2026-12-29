@@ -21,7 +21,8 @@ const ROOF = ["#1e2330", "#252c3b", "#2e374a"] as const;
 const LEFT = ["#181d28", "#1c2230", "#1f2534"] as const;
 const RIGHT = ["#11151e", "#131722", "#151924"] as const;
 
-type Variant = "hero" | "panel";
+/** hero: Home. panel: lateral do login no desktop. auth: tela inteira de login/cadastro no celular e tablet. */
+type Variant = "hero" | "panel" | "auth";
 
 /** Abaixo disso as margens ao lado do conteúdo são estreitas demais para "encaixar no cruzamento mais próximo". */
 const COMPACT = 1100;
@@ -33,6 +34,10 @@ function layoutFor(variant: Variant, width: number) {
       calm: { cx: 0.38, cy: 0.52, rx: 0.5, ry: 0.34 },
       points: [[0.8, 0.12], [0.9, 0.36], [0.2, 0.14], [0.86, 0.66], [0.72, 0.86], [0.22, 0.87]],
     };
+  }
+  if (variant === "auth") {
+    // O par de cima é calculado em `buildCity`; estes dois aparecem abaixo do card em telas altas.
+    return { calm: { cx: 0.5, cy: 0.55, rx: 0.5, ry: 0.3 }, points: [[0.12, 0.94], [0.88, 0.92]] };
   }
   if (width < COMPACT) {
     // Em telas estreitas os dois Points são calculados em `buildCity`: só há espaço livre nas margens.
@@ -72,11 +77,11 @@ interface Box {
 type Pt = readonly [number, number];
 
 function buildCity(width: number, height: number, variant: Variant) {
-  const compact = variant === "hero" && width < COMPACT;
+  const compact = variant === "auth" || (variant === "hero" && width < COMPACT);
   const mobile = variant === "hero" && width < 768;
   // Em telas estreitas, a escala e a origem da malha são escolhidas para que dois cruzamentos espelhados caiam
   // exatamente nas margens livres, a `inset` pixels das bordas.
-  const inset = mobile ? width * 0.08 : Math.max(26, (width - 672) / 4);
+  const inset = variant === "auth" ? Math.max(30, width * 0.11) : mobile ? width * 0.08 : Math.max(26, (width - 672) / 4);
   const near = lane(0, 1).streetMid;
   let far = near;
   let k = variant === "panel" ? 0.85 : 1;
@@ -91,7 +96,8 @@ function buildCity(width: number, height: number, variant: Variant) {
   const sides = compact ? [{ x: near * k, y: far * k }, { x: far * k, y: near * k }] : [];
   const { calm, points: targets } = layoutFor(variant, width);
   const originX = width / 2;
-  const sideY = height * (width < 360 ? 0.64 : mobile ? 0.6 : 0.55);
+  // No login o par fica em pixels, ao lado da marca, logo abaixo do header.
+  const sideY = variant === "auth" ? 116 : height * (width < 360 ? 0.64 : mobile ? 0.6 : 0.55);
   const originY = compact ? sideY - (near + far) * k * SIN : height * 0.5;
 
   const iso = (x: number, y: number, z = 0): Pt => [originX + (x - y) * COS, originY + (x + y) * SIN - z];
@@ -192,7 +198,7 @@ function buildCity(width: number, height: number, variant: Variant) {
 
   // Rotas andam só pelas ruas, ligam os Points de um mesmo lado e saem pela borda (nunca cruzam o miolo).
   const routes = [-1, 1].flatMap((side) => {
-    const stops = points.filter((p) => Math.sign(p.screen[0] - originX) === side && p.screen[1] > height * 0.24);
+    const stops = points.filter((p) => Math.sign(p.screen[0] - originX) === side && p.screen[1] > height * (variant === "auth" ? 0.5 : 0.24));
     stops.sort((a, b) => a.screen[1] - b.screen[1]);
     if (!stops.length) return [];
     const reach = 700 * k;
@@ -269,12 +275,17 @@ export function MapBackdrop({ className = "", variant = "hero" }: { className?: 
     () => (size.width && size.height ? buildCity(size.width, size.height, variant) : null),
     [size, variant],
   );
-  const calm = variant === "panel" ? "at_34%_52%" : "at_50%_40%";
+  const calm = variant === "panel" ? "at_34%_52%" : variant === "auth" ? "at_50%_55%" : "at_50%_40%";
+  // Na tela de login o mapa ocupa tudo: o fade do topo é curto para não apagar os Points ao lado da marca.
+  const fade =
+    variant === "auth"
+      ? "[mask-image:linear-gradient(to_bottom,transparent_0%,#000_7%,#000_86%,transparent_100%)]"
+      : "[mask-image:linear-gradient(to_bottom,transparent_0%,#000_16%,#000_66%,transparent_99%)]";
 
   return (
     <div ref={ref} aria-hidden className={`pointer-events-none overflow-hidden ${className}`}>
       {/* Duas máscaras aninhadas dissolvem topo/base e laterais no canvas. */}
-      <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_16%,#000_66%,transparent_99%)]">
+      <div className={`absolute inset-0 ${fade}`}>
         <div className="absolute inset-0 [mask-image:linear-gradient(to_right,transparent_0%,#000_4%,#000_96%,transparent_100%)]">
           {city && (
             <svg focusable="false" width={size.width} height={size.height} className="absolute inset-0 bg-[#0a0c11]">
