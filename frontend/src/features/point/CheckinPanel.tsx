@@ -85,7 +85,7 @@ export function CheckinPanel({ place, onDone }: { place: EstablishmentDetail; on
         <motion.p
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="mt-4 flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-ok tabular-nums"
+          className="mt-4 flex items-center gap-2 rounded-2xl bg-ok-bg px-4 py-3 text-sm font-semibold text-ok tabular-nums"
         >
           <Check size={18} strokeWidth={2} aria-hidden className="shrink-0" />
           <span>
@@ -99,7 +99,7 @@ export function CheckinPanel({ place, onDone }: { place: EstablishmentDetail; on
           <Link
             to="/entrar"
             state={{ from: location.pathname }}
-            className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-white shadow-soft transition-colors hover:bg-brand-hover"
+            className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-on-brand shadow-soft transition-colors hover:bg-brand-hover"
           >
             <LogIn size={18} strokeWidth={1.8} aria-hidden />
             Entrar para fazer check-in
@@ -146,7 +146,7 @@ export function CheckinPanel({ place, onDone }: { place: EstablishmentDetail; on
               maxLength={MAX_CAPTION}
               onChange={(e) => setCaption(e.target.value)}
               placeholder="Ex.: banda ao vivo começou, casa enchendo!"
-              className="w-full resize-none rounded-2xl border border-line bg-canvas px-4 py-3 text-base text-ink shadow-none ring-0 outline-none placeholder:text-muted/60 focus:border-brand focus:ring-3 focus:ring-brand/20 focus:outline-none focus-visible:outline-none"
+              className="w-full resize-none rounded-2xl border border-line bg-canvas px-4 py-3 text-base text-ink shadow-none ring-0 outline-none placeholder:text-muted focus:border-brand focus:ring-3 focus:ring-brand/20 focus:outline-none focus-visible:outline-none"
             />
             <p className="mt-1 text-right text-xs text-muted tabular-nums">
               {caption.length}/{MAX_CAPTION}
@@ -180,7 +180,7 @@ export function CheckinPanel({ place, onDone }: { place: EstablishmentDetail; on
             type="submit"
             disabled={sending}
             whileTap={{ scale: 0.97 }}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-base font-bold text-white shadow-soft transition-colors hover:bg-brand-hover disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-base font-bold text-on-brand shadow-soft transition-colors hover:bg-brand-hover disabled:opacity-60"
           >
             <MapPinCheck size={18} strokeWidth={1.8} aria-hidden />
             {sending ? "Enviando…" : "Fazer check-in"}

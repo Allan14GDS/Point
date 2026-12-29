@@ -53,7 +53,7 @@ export function MessageList({
                 <span className="mb-0.5 px-1 text-xs font-semibold text-muted">
                   {m.author ? (
                     <>
-                      {m.author.name} <span className="font-normal text-muted/70">@{m.author.username}</span>
+                      {m.author.name} <span className="font-normal text-muted">@{m.author.username}</span>
                     </>
                   ) : (
                     <span className="italic">Conta removida</span>
@@ -63,14 +63,14 @@ export function MessageList({
               <div
                 className={`rounded-2xl px-3.5 py-2 break-words whitespace-pre-wrap ${
                   mine
-                    ? "rounded-br-md bg-[#F96316] text-white shadow-xs"
-                    : "rounded-bl-md border border-line bg-white text-[#1C1E21]"
+                    ? "rounded-br-md bg-brand text-on-brand shadow-xs"
+                    : "rounded-bl-md border border-line bg-raised text-ink"
                 }`}
               >
                 {m.content}
                 <time
                   dateTime={m.createdAt}
-                  className={`ml-2 inline-block align-bottom text-[11px] tabular-nums ${mine ? "text-white/80" : "text-muted"}`}
+                  className={`ml-2 inline-block align-bottom text-[11px] tabular-nums ${mine ? "text-on-brand/80" : "text-muted"}`}
                 >
                   {formatTime(m.createdAt, timeZone)}
                 </time>

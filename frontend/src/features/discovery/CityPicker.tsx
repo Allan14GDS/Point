@@ -42,7 +42,7 @@ export function CityPicker({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -6, scale: 0.98 }}
       transition={{ type: "spring", stiffness: 500, damping: 34 }}
-      className="absolute top-full left-0 z-20 mt-2 w-full max-w-80 origin-top-left rounded-3xl border border-line bg-white p-2 shadow-lift outline-none"
+      className="absolute top-full left-0 z-20 mt-2 w-full max-w-80 origin-top-left rounded-3xl border border-glass-line bg-glass/95 p-2 backdrop-blur-md light:bg-glass shadow-lift outline-none"
     >
       <form
         onSubmit={(e) => {
@@ -62,7 +62,7 @@ export function CityPicker({
           autoComplete="off"
           enterKeyHint="go"
           placeholder="Digite uma cidade e tecle Enter"
-          className="h-11 w-full rounded-2xl bg-track px-4 text-base text-ink placeholder:text-sm placeholder:text-muted focus:ring-2 focus:ring-night/20"
+          className="h-11 w-full rounded-2xl bg-track px-4 text-base text-ink placeholder:text-sm placeholder:text-muted focus:ring-2 focus:ring-brand/50 light:focus:ring-night/20"
         />
       </form>
       <ul className="mt-1">

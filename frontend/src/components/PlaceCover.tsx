@@ -192,7 +192,7 @@ export function CoverStatusPill({
       : "Aberto";
   return (
     <span
-      className={`inline-flex max-w-[70%] items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-xs font-semibold text-white tabular-nums backdrop-blur-md ${className}`}
+      className={`inline-flex max-w-[70%] items-center gap-1.5 rounded-full border border-white/15 bg-black/60 light:bg-black/45 px-2.5 py-1 text-xs font-semibold text-white tabular-nums backdrop-blur-md ${className}`}
     >
       <span className="relative flex size-2 shrink-0" aria-hidden>
         {status.open && !compact && !reduceMotion && <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/80" />}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { AppHeader } from "@/components/AppHeader";
+import { MapBackdrop } from "@/components/MapBackdrop";
 import { AnimatePresence } from "framer-motion";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { establishmentsApi, type ListFilters } from "@/features/establishments/api";
@@ -11,6 +12,7 @@ import { CategoryStrip } from "./CategoryStrip";
 import { OpenNowToggle } from "./OpenNowToggle";
 import { SearchPill } from "./SearchPill";
 import { TonightHero } from "./TonightHero";
+import { useTheme } from "@/lib/theme";
 import { cityLabel, DEFAULT, inCity, sameCity, setCity, useCity } from "./city";
 
 type ListState =
@@ -39,8 +41,41 @@ function topPlace(items: EstablishmentSummary[]): EstablishmentSummary | undefin
     .sort((a, b) => b.checkinCount - a.checkinCount)[0];
 }
 
+/** Fundo do tema claro: o pôr do sol com coqueiros. Só é montado no claro, então o escuro não baixa a imagem. */
+function SunsetBackdrop() {
+  return (
+    <>
+      {/* Calor do pôr do sol que continua sob a imagem e se dissolve no fundo da página. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,#FDF0E4_0px,#FDF0E4_600px,#FCFAF8_1500px)]"
+      />
+      {/* Fundo decorativo do topo: desce atrás da primeira fileira e some por máscara. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-0 right-0 left-0 -z-10 h-[640px] max-h-full overflow-hidden sm:h-[720px] lg:h-[760px] xl:h-[clamp(780px,62vw,900px)]"
+      >
+        <img
+          src="/images/sunset-bg.webp"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          alt=""
+          draggable={false}
+          className="h-full w-full object-cover object-[18%_top] opacity-85 select-none [mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,1)_55%,rgba(0,0,0,0.6)_70%,rgba(0,0,0,0.22)_85%,rgba(0,0,0,0)_100%)] sm:object-[24%_top] md:object-top"
+        />
+        {/* Véu na faixa dos textos dos cards. */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(255_255_255/0.25)_0%,transparent_40%,rgb(253_240_228/0.75)_56%,rgb(253_240_228/0.75)_72%,transparent_100%)] sm:bg-[linear-gradient(to_bottom,rgb(255_255_255/0.25)_0%,transparent_30%,transparent_55%,rgb(253_240_228/0.85)_82%,transparent_100%)]" />
+        {/* Véu claro atrás do header: o logo não se perde nas palmeiras. */}
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/70 via-white/35 to-transparent" />
+      </div>
+    </>
+  );
+}
+
 export function HomePage() {
   const { token } = useAuth();
+  const { theme } = useTheme();
   const [state, setState] = useState<ListState>({ kind: "loading" });
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -129,37 +164,13 @@ export function HomePage() {
 
   return (
     <div className="relative isolate min-h-dvh overflow-x-clip">
-      {/* Calor do pôr do sol que continua sob a imagem e se dissolve no fundo da página. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,#FDF0E4_0px,#FDF0E4_600px,#FCFAF8_1500px)]"
-      />
-      {/* Fundo decorativo do topo: desce atrás da primeira fileira e some por máscara. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-0 right-0 left-0 -z-10 h-[640px] max-h-full overflow-hidden sm:h-[720px] lg:h-[760px] xl:h-[clamp(780px,62vw,900px)]"
-      >
-        <img
-          src="/images/sunset-bg.webp"
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="h-full w-full object-cover object-[18%_top] opacity-85 select-none [mask-image:linear-gradient(to_bottom,rgba(0,0,0,1)_0%,rgba(0,0,0,1)_55%,rgba(0,0,0,0.6)_70%,rgba(0,0,0,0.22)_85%,rgba(0,0,0,0)_100%)] sm:object-[24%_top] md:object-top"
-        />
-        {/* Véu na faixa dos textos dos cards. */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(255_255_255/0.25)_0%,transparent_40%,rgb(253_240_228/0.75)_56%,rgb(253_240_228/0.75)_72%,transparent_100%)] sm:bg-[linear-gradient(to_bottom,rgb(255_255_255/0.25)_0%,transparent_30%,transparent_55%,rgb(253_240_228/0.85)_82%,transparent_100%)]" />
-        {/* Véu claro atrás do header: o logo laranja não se perde nas palmeiras. */}
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-white/70 via-white/35 to-transparent" />
-      </div>
+      {theme === "light" ? <SunsetBackdrop /> : <MapBackdrop className="absolute inset-x-0 top-0 -z-10 h-[500px] max-h-full md:h-[560px]" />}
       <AppHeader city={cityLabel(city)} onCityClick={openPickerFromHeader} />
       {/* A folga inferior reserva o lugar do futuro botão flutuante "Ver no mapa". */}
       <main className="mx-auto max-w-6xl pb-36 md:pb-28">
         <TonightHero />
 
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-4 max-md:pb-2">
           {/* Busca e filtros na mesma largura: as bordas ficam alinhadas. */}
           <div className="mx-auto w-full max-w-2xl">
             <SearchPill
@@ -174,9 +185,9 @@ export function HomePage() {
               onPickerOpenChange={setPickerOpen}
               cityButtonRef={cityButtonRef}
             />
-            <div className="mt-3 flex flex-col items-center gap-1 sm:flex-row sm:justify-between sm:gap-3">
+            <div className="mt-3 max-md:mt-2 flex flex-col items-center gap-1 sm:flex-row sm:justify-between sm:gap-3">
               <SegmentedControl glass fitMobile label="Qual é a sua vibe?" options={VIBE_FILTERS} value={vibe} onChange={setVibe} />
-              <div className="rounded-full border border-line bg-white/75 pr-2 pl-1 backdrop-blur-md">
+              <div className="rounded-full border border-glass-line bg-glass/85 pr-2 pl-1 shadow-glass backdrop-blur-md transition-colors hover:border-glass-line-hover light:bg-glass/75 light:hover:border-glass-line">
                 <OpenNowToggle checked={openNow} onChange={setOpenNow} />
               </div>
             </div>
@@ -192,7 +203,7 @@ export function HomePage() {
         className="px-4"
       >
         {state.kind === "loading" && (
-          <ul className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-5 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2, 3].map((i) => (
               <EstablishmentCardSkeleton key={i} />
             ))}
@@ -206,7 +217,7 @@ export function HomePage() {
             <button
               type="button"
               onClick={loadFirst}
-              className="mt-4 min-h-11 rounded-full bg-night px-5 text-sm font-bold text-white transition hover:bg-night-hover active:scale-[0.97]"
+              className="mt-4 min-h-11 rounded-full bg-night px-5 text-sm font-bold text-canvas transition hover:bg-night-hover active:scale-[0.97]"
             >
               Tentar de novo
             </button>
@@ -232,7 +243,7 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => setCity(DEFAULT)}
-                  className="min-h-11 rounded-full bg-night px-5 text-sm font-bold text-white transition hover:bg-night-hover active:scale-[0.97]"
+                  className="min-h-11 rounded-full bg-night px-5 text-sm font-bold text-canvas transition hover:bg-night-hover active:scale-[0.97]"
                 >
                   Voltar para {DEFAULT.name}
                 </button>
@@ -255,7 +266,7 @@ export function HomePage() {
             <p className="sr-only" role="status">
               {visible.length} {visible.length === 1 ? "point encontrado" : "points encontrados"} em {cityLabel(city)}
             </p>
-            <ul className="relative grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="relative grid grid-cols-1 gap-5 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <AnimatePresence mode="popLayout">
                 {visible.map((place, index) => (
                   <EstablishmentCard key={place.id} index={index} place={place} trending={place.id === trendingId} />

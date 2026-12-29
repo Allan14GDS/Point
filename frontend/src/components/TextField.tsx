@@ -29,7 +29,7 @@ export function TextField({ label, error, trailing, className = "", ...input }: 
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           // text-base (16px) evita o zoom automático do iOS ao focar.
-          className="min-h-12 w-full min-w-0 appearance-none rounded-2xl border-0 bg-transparent px-4 text-base text-ink tabular-nums shadow-none ring-0 outline-none placeholder:text-muted/60 focus:outline-none focus:ring-0 focus-visible:outline-none disabled:opacity-50"
+          className="min-h-12 w-full min-w-0 appearance-none rounded-2xl border-0 bg-transparent px-4 text-base text-ink tabular-nums shadow-none ring-0 outline-none placeholder:text-muted focus:outline-none focus:ring-0 focus-visible:outline-none disabled:opacity-50"
           {...input}
         />
         {trailing}

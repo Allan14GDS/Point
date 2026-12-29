@@ -47,13 +47,13 @@ export function HoursGrid({
               key={dow}
               aria-current={isTonight ? "date" : undefined}
               className={`flex items-center justify-between gap-3 py-2.5 text-sm ${
-                isTonight ? "-mx-2 rounded-xl border-y-0 bg-[#FFF7F0] px-2 font-semibold text-ink" : "text-muted"
+                isTonight ? "-mx-2 rounded-xl border-y-0 bg-peach px-2 font-semibold light:bg-[#FFF7F0] text-ink" : "text-muted"
               }`}
             >
               <span className="flex items-center gap-2">
                 <span aria-hidden className={`size-1.5 rounded-full ${isTonight ? "bg-brand" : "bg-transparent"}`} />
                 {DAY_NAME[dow]}
-                {isTonight && <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-white">Hoje</span>}
+                {isTonight && <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-on-brand">Hoje</span>}
               </span>
               <span className="text-right tabular-nums">
                 {effective ? hoursLabel(effective) : "Fechado"}

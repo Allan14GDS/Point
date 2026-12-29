@@ -52,7 +52,7 @@ export function AgendaTab({ detail, token }: { detail: OwnerDetail; token: strin
           <p className="text-sm text-muted">Eventos, line-ups e promoções que aparecem na página pública.</p>
         </div>
         <button type="button" disabled={locked || creating} onClick={() => setCreating(true)}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-bold text-white shadow-soft transition-colors hover:bg-brand-hover disabled:opacity-50">
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-bold text-on-brand shadow-soft transition-colors hover:bg-brand-hover disabled:opacity-50">
           <Plus size={18} strokeWidth={1.8} aria-hidden />
           Novo evento
         </button>
@@ -114,11 +114,11 @@ export function AgendaTab({ detail, token }: { detail: OwnerDetail; token: strin
                     <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Confirmar exclusão de ${ev.title}`}>
                       <span className="min-w-0 flex-1 text-sm text-danger">Excluir? As confirmações de presença também somem.</span>
                       <button type="button" disabled={deleting === ev.id} onClick={() => void remove(ev)}
-                        className="min-h-10 rounded-full bg-danger px-3.5 text-xs font-bold text-white disabled:opacity-60">
+                        className="min-h-10 rounded-full bg-danger px-3.5 text-xs font-bold text-canvas disabled:opacity-60">
                         {deleting === ev.id ? "Excluindo…" : "Sim, excluir"}
                       </button>
                       <button type="button" disabled={deleting === ev.id} onClick={() => setConfirming(null)}
-                        className="min-h-10 rounded-full border border-line bg-white px-3.5 text-xs font-semibold text-ink">Não</button>
+                        className="min-h-10 rounded-full border border-line bg-raised px-3.5 text-xs font-semibold text-ink">Não</button>
                     </div>
                   ) : (
                     <button type="button" disabled={locked} onClick={() => { setConfirming(ev.id); setDeleteError(null); }}

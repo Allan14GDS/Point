@@ -67,7 +67,7 @@ export function SaveFeedback({ state }: { state: SaveState }) {
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          className="flex items-start gap-2 rounded-2xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-ok"
+          className="flex items-start gap-2 rounded-2xl bg-ok-bg px-4 py-2.5 text-sm font-semibold text-ok"
         >
           <CircleCheck size={18} strokeWidth={1.8} aria-hidden className="mt-px shrink-0" />
           {state.message}
@@ -109,7 +109,7 @@ export function PrimaryButton({ saving, children, ...props }: React.ButtonHTMLAt
       {...props}
       disabled={props.disabled || saving}
       aria-busy={saving || undefined}
-      className="min-h-12 w-full rounded-full bg-brand px-5 text-base font-bold text-white shadow-soft transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
+      className="min-h-12 w-full rounded-full bg-brand px-5 text-base font-bold text-on-brand shadow-soft transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
     >
       {saving ? "Salvando…" : children}
     </button>
