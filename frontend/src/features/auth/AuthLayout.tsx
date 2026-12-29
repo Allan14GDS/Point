@@ -40,7 +40,7 @@ function BrandPanel() {
           </svg>
         </>
       ) : (
-        <MapBackdrop className="absolute inset-0 -z-10" />
+        <MapBackdrop variant="panel" className="absolute inset-0 -z-10" />
       )}
 
       <p className="text-sm font-semibold tracking-wide text-white/85">Point</p>
