@@ -19,8 +19,8 @@ export const SUGGESTED_CITIES: City[] = [
 
 export const cityLabel = (c: City) => (c.state ? `${c.name}, ${c.state}` : c.name);
 
-/** Sem acentos, caixa ou espaços nas pontas: "sao paulo" casa com "São Paulo". */
-const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
+/** Sem acentos, caixa ou espaços sobrando: "sao  paulo" casa com "São Paulo". */
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
 
 export const inCity = (p: Pick<EstablishmentSummary, "city" | "state">, c: City) =>
   fold(p.city) === fold(c.name) && (!c.state || fold(p.state) === fold(c.state));
