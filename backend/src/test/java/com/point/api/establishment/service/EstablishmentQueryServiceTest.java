@@ -92,7 +92,7 @@ class EstablishmentQueryServiceTest {
         lenient().when(e.getZoneId()).thenReturn(SP);
         statuses.put(id, aberto ? OperatingStatus.openIn(new OperatingWindow(NIGHT,
                 ZonedDateTime.of(NIGHT.atTime(18, 0), SP), ZonedDateTime.of(NIGHT.plusDays(1).atTime(5, 0), SP),
-                ScheduleSource.REGULAR, null)) : OperatingStatus.closed(NIGHT, null));
+                ScheduleSource.REGULAR, null), NIGHT) : OperatingStatus.closed(NIGHT, null));
         stats.put(id, new CheckinStats(checkins, false, false));
         return e;
     }
@@ -203,5 +203,24 @@ class EstablishmentQueryServiceTest {
         assertTrue(alemDaUltima.items().isEmpty());
         assertFalse(alemDaUltima.hasNext());
         assertEquals(1, alemDaUltima.page());
+    }
+
+    @Test
+    void excecaoExibidaEhADaDataDaSessaoEmAndamentoMesmoQueANoiteSejaAAnterior() {
+        // Sessão da linha de sábado (00:00-04:00): a noite operacional é a de sexta, a exceção é a de sábado.
+        UUID id = UUID.randomUUID();
+        Establishment bar = mock(Establishment.class);
+        lenient().when(bar.getId()).thenReturn(id);
+        lenient().when(bar.getZoneId()).thenReturn(SP);
+        when(bar.getSubscriptionStatus()).thenReturn(SubscriptionStatus.ACTIVE);
+        when(establishmentRepository.findById(id)).thenReturn(Optional.of(bar));
+        LocalDate saturday = NIGHT.plusDays(1);
+        when(operatingHoursService.statusAt(any(), any())).thenReturn(OperatingStatus.openIn(new OperatingWindow(saturday,
+                ZonedDateTime.of(saturday.atTime(0, 0), SP), ZonedDateTime.of(saturday.atTime(4, 0), SP),
+                ScheduleSource.OVERRIDE, "Madrugada"), NIGHT));
+
+        queryService.get(id, null);
+
+        verify(hourOverrideRepository).findByEstablishmentIdAndOverrideDateBetween(id, saturday, saturday);
     }
 }

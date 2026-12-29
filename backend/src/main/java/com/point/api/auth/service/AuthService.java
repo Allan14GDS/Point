@@ -68,6 +68,11 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
+        // O BCrypt ignora o que passa de 72 bytes: sem isto, "senha certa + sufixo" autenticaria.
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            passwordEncoder.matches("point-dummy-password-for-timing", dummyHash);
+            throw invalidCredentials();
+        }
         Optional<User> found = userRepository.findByNormalizedEmail(normalizeEmail(request.email()));
         String hash = found.map(User::getPasswordHash).orElse(null);
 

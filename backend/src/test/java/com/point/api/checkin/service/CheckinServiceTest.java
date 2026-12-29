@@ -65,7 +65,7 @@ class CheckinServiceTest {
         ZoneId sp = ZoneId.of("America/Sao_Paulo");
         OperatingWindow window = new OperatingWindow(night, ZonedDateTime.of(night, LocalTime.of(22, 0), sp),
                 ZonedDateTime.of(night.plusDays(1), LocalTime.of(5, 0), sp), ScheduleSource.REGULAR, null);
-        when(hours.statusAt(eq(place), any())).thenReturn(OperatingStatus.openIn(window));
+        when(hours.statusAt(eq(place), any())).thenReturn(OperatingStatus.openIn(window, night));
     }
 
     @Test
@@ -149,6 +149,15 @@ class CheckinServiceTest {
 
         assertThatThrownBy(() -> service.checkIn(PLACE, USER, false, null, null)).isInstanceOfSatisfying(ApiException.class,
                 ex -> assertThat(ex.getCode()).isEqualTo("ALREADY_CHECKED_IN"));
+    }
+
+    @Test
+    void outraViolacaoDeIntegridadeNaoViraAlreadyCheckedIn() {
+        openSince(FRIDAY);
+        DataIntegrityViolationException other = new DataIntegrityViolationException("fk_checkins_user");
+        when(checkins.saveAndFlush(any(Checkin.class))).thenThrow(other);
+
+        assertThatThrownBy(() -> service.checkIn(PLACE, USER, false, null, null)).isSameAs(other);
     }
 
     @Test
