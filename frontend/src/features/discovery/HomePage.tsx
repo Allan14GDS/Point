@@ -203,7 +203,7 @@ export function HomePage() {
         className="px-4"
       >
         {state.kind === "loading" && (
-          <ul className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-5 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2, 3].map((i) => (
               <EstablishmentCardSkeleton key={i} />
             ))}
@@ -266,7 +266,7 @@ export function HomePage() {
             <p className="sr-only" role="status">
               {visible.length} {visible.length === 1 ? "point encontrado" : "points encontrados"} em {cityLabel(city)}
             </p>
-            <ul className="relative grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="relative grid grid-cols-1 gap-5 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <AnimatePresence mode="popLayout">
                 {visible.map((place, index) => (
                   <EstablishmentCard key={place.id} index={index} place={place} trending={place.id === trendingId} />
